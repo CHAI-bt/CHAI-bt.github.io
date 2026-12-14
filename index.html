@@ -456,6 +456,63 @@
     to { transform: scale(44); opacity: 0; }
   }
 
+  /* ================= 离场过渡 ================= */
+
+  /* 被选中的卡片：亮起并向前推 */
+  .card.is-target {
+    --ty: -8px;
+    --sc: 1.05;
+    border-color: hsl(var(--h) 90% 75% / .8);
+    background: var(--card-hover);
+    box-shadow:
+      0 30px 80px -24px hsl(var(--h) 95% 62% / .85),
+      0 0 0 1px hsl(var(--h) 90% 72% / .3),
+      inset 0 1px 0 rgba(255,255,255,.12);
+    transition:
+      transform .55s var(--spring),
+      border-color .3s ease,
+      background-color .3s ease,
+      box-shadow .45s ease;
+  }
+
+  /* 整页退场：上移、轻微缩小、淡出 */
+  .leaving .stage {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(.975);
+    transition: opacity .42s ease, transform .55s var(--ease);
+    pointer-events: none;
+  }
+
+  /* 光幕：以点击处为圆心，铺满后跳转 */
+  .page-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.06);
+    background:
+      radial-gradient(circle 110vmax at var(--x, 50%) var(--y, 50%),
+        hsl(var(--h, 220) 90% 64% / .5) 0%,
+        hsl(var(--h, 220) 88% 40% / .82) 16%,
+        #070a16 44%,
+        #05060c 74%);
+    transition:
+      opacity .4s ease,
+      transform .65s var(--ease),
+      visibility 0s linear .4s;
+  }
+  .leaving .page-veil {
+    visibility: visible;
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity .42s ease,
+      transform .7s var(--ease),
+      visibility 0s;
+  }
+
   /* ================= 跑马灯 ================= */
 
   .marquee {
@@ -502,7 +559,7 @@
       transition: none !important;
     }
     .card { transform: none !important; }
-    .spotlight, .grain { display: none; }
+    .spotlight, .grain, .page-veil { display: none; }
     .card::after { display: none; }
   }
 </style>
@@ -526,6 +583,7 @@
 <div class="grain" aria-hidden="true"></div>
 <div class="scanlines" aria-hidden="true"></div>
 <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+<div class="page-veil" id="veil" aria-hidden="true"></div>
 
 <main class="stage">
 
@@ -616,6 +674,20 @@
       </span>
       <span class="card-title">拓扑绝缘体 · 三讲总览</span>
       <span class="card-desc">《量子材料的物性》 · 从能带拓扑到测量现象</span>
+      <span class="card-cta">进入 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+      <span class="card-line" aria-hidden="true"></span>
+    </a>
+
+    <a class="card" href="iter/index.html" style="--h: 24; --d: 6">
+      <span class="card-sheen" aria-hidden="true"></span>
+      <span class="card-top">
+        <span class="card-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="4.2"/><ellipse cx="12" cy="12" rx="4.2" ry="9" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="card-num">07</span>
+      </span>
+      <span class="card-title">ITER · 人造太阳计划</span>
+      <span class="card-desc">3D 托卡马克解剖 · 磁约束 · 2024 新基线</span>
       <span class="card-cta">进入 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
       <span class="card-line" aria-hidden="true"></span>
     </a>
@@ -824,6 +896,71 @@
       }
     }, 42);
   }
+
+  /* ================= 离场过渡 ================= */
+  var veil = document.getElementById('veil');
+  var leaving = false;
+
+  function leave(card, href, x, y) {
+    leaving = true;
+    document.documentElement.classList.add('leaving');
+    card.classList.add('is-target');
+
+    if (veil) {
+      veil.style.setProperty('--x', x + 'px');
+      veil.style.setProperty('--y', y + 'px');
+      var hue = getComputedStyle(card).getPropertyValue('--h');
+      if (hue) veil.style.setProperty('--h', hue.trim());
+    }
+
+    /* 幕布合拢的这段时间顺便预热目标页 */
+    var pf = document.createElement('link');
+    pf.rel = 'prefetch';
+    pf.href = href;
+    document.head.appendChild(pf);
+
+    setTimeout(function () { location.href = href; }, 600);
+
+    /* 若导航被取消，页面不至于卡在幕布里 */
+    setTimeout(function () {
+      if (!leaving) return;
+      leaving = false;
+      document.documentElement.classList.remove('leaving');
+      card.classList.remove('is-target');
+    }, 3500);
+  }
+
+  document.querySelectorAll('.card').forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      if (reduce) return;
+      if (leaving) { e.preventDefault(); return; }
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (card.target && card.target !== '_self') return;
+
+      var href = card.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return;
+
+      e.preventDefault();
+      var r = card.getBoundingClientRect();
+      var kb = e.detail === 0;
+      leave(
+        card,
+        href,
+        kb ? r.left + r.width / 2 : e.clientX,
+        kb ? r.top + r.height / 2 : e.clientY
+      );
+    });
+  });
+
+  /* 从目标页后退回来时（bfcache 恢复），立刻还原界面 */
+  addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    leaving = false;
+    document.documentElement.classList.remove('leaving');
+    document.querySelectorAll('.card.is-target').forEach(function (c) {
+      c.classList.remove('is-target');
+    });
+  });
 
   /* ================= 指针相关 ================= */
   if (!fine) return;

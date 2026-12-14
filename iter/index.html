@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITER · 国际热核聚变实验堆｜3D 解剖与科普专题</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b13'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='5.2' fill='none' stroke='%234dd8ff' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.4' fill='%23ff7a2f'/%3E%3C/svg%3E">
+<meta name="description" content="用可交互 3D 托卡马克模型、能量账本与时间线，详细介绍国际热核聚变实验堆 ITER：500 MW 聚变功率、Q≥10、全钨第一壁与 2024 新基线。">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070d">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="iter.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="iter-page">
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <a class="site-brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span>Bob C.</a>
+  <nav class="site-nav" aria-label="页面导航">
+    <a class="nav-sec" href="#energy">能量账本</a>
+    <a class="nav-sec" href="#anatomy">3D 解剖</a>
+    <a class="nav-sec" href="#magnets">磁笼</a>
+    <a class="nav-sec" href="#fuel">加热燃料</a>
+    <a class="nav-sec" href="#timeline">时间线</a>
+    <a href="../index.html">返回主页</a>
+  </nav>
+</header>
+<div class="read-progress" aria-hidden="true"><i id="read-progress-bar"></i></div>
+
+<main id="main" class="iter-main">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-aurora" aria-hidden="true"></div>
+    <div class="hero-poster" aria-hidden="true">
+      <svg viewBox="0 0 800 640" role="presentation">
+        <defs>
+          <radialGradient id="hp-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffd08a" stop-opacity=".95"/>
+            <stop offset="45%" stop-color="#ff7a2f" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#ff3d2e" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="hp-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6fe3ff"/>
+            <stop offset="100%" stop-color="#1c6fb5"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="430" cy="320" rx="280" ry="200" fill="none" stroke="#58b7e8" stroke-opacity=".18" stroke-width="2"/>
+        <ellipse cx="430" cy="320" rx="228" ry="152" fill="none" stroke="#7e9bbd" stroke-opacity=".28" stroke-width="10"/>
+        <ellipse cx="430" cy="320" rx="170" ry="102" fill="none" stroke="url(#hp-ring)" stroke-opacity=".55" stroke-width="18" stroke-dasharray="52 16"/>
+        <ellipse cx="430" cy="320" rx="146" ry="78" fill="none" stroke="#ff7a2f" stroke-opacity=".85" stroke-width="30" filter="blur(10px)"/>
+        <ellipse cx="430" cy="320" rx="146" ry="78" fill="url(#hp-glow)"/>
+        <ellipse cx="430" cy="320" rx="146" ry="78" fill="none" stroke="#ffd9a8" stroke-opacity=".8" stroke-width="3"/>
+        <rect x="408" y="196" width="44" height="248" rx="10" fill="#1e5c86" fill-opacity=".7" stroke="#6fe3ff" stroke-opacity=".5"/>
+        <path d="M408 232h44M408 268h44M408 304h44M408 340h44M408 376h44M408 412h44" stroke="#8de6ff" stroke-opacity=".4"/>
+      </svg>
+    </div>
+    <canvas id="hero-canvas" class="hero-canvas" aria-label="ITER 托卡马克三维示意模型：橙色等离子体环、青色超导磁体与杜瓦线框"></canvas>
+    <div class="hero-shade" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-loc"><span class="dot"></span>SAINT-PAUL-LEZ-DURANCE · PROVENCE, FRANCE</p>
+        <p class="hero-kicker">INTERNATIONAL THERMONUCLEAR EXPERIMENTAL REACTOR</p>
+        <h1 id="hero-title"><span class="hero-logo">ITER</span><span class="hero-cn">国际热核聚变<br>实验堆</span></h1>
+        <p class="hero-lead">在法国南部，七个成员方正在拼装世界上最大的托卡马克。它的目标不是点亮一盏灯，而是第一次让聚变等离子体主要靠自身的 α 粒子维持燃烧，并回答「聚变电站能不能造」。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#anatomy">进入 3D 解剖台 <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#energy">先看能量账本</a>
+        </div>
+        <p class="hero-status"><span class="pulse-dot" aria-hidden="true"></span>进展 · 截至 2026-11：9 个真空室扇区模块中已就位 <b>7</b> 个</p>
+      </div>
+
+      <aside class="hero-side" aria-label="装置概览">
+        <div class="hero-side-head"><span>MACHINE READOUT</span><span>01 / ITER</span></div>
+        <dl class="hero-side-list">
+          <div><dt>装置类型</dt><dd>托卡马克 · 磁约束聚变</dd></div>
+          <div><dt>等离子体电流</dt><dd>15 MA</dd></div>
+          <div><dt>环向磁场</dt><dd>5.3 T @ R = 6.2 m</dd></div>
+          <div><dt>大半径 / 小半径</dt><dd>6.2 m / 2.0 m</dd></div>
+          <div><dt>燃料</dt><dd>氘 – 氚（D–T）</dd></div>
+        </dl>
+        <div class="hero-side-foot"><span class="sw sw-hot"></span>PLASMA <span class="sw sw-ion"></span>SUPERCONDUCTING MAGNETS</div>
+      </aside>
+    </div>
+
+    <div class="hero-kpis" aria-label="ITER 关键数字">
+      <div class="kpi"><span class="kpi-num"><b data-count="500">500</b><i>MW</i></span><span class="kpi-label">聚变功率目标</span></div>
+      <div class="kpi"><span class="kpi-num"><b>Q</b><i>≥ 10</i></span><span class="kpi-label">50 MW 加热输入下的聚变增益</span></div>
+      <div class="kpi"><span class="kpi-num"><b data-count="1.5" data-decimals="1">1.5</b><i>亿 °C</i></span><span class="kpi-label">约为太阳核心温度的 10 倍</span></div>
+      <div class="kpi"><span class="kpi-num"><b data-count="23000">23,000</b><i>t</i></span><span class="kpi-label">托卡马克装置总重</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 01 ENERGY ================= -->
+  <section class="section" id="energy" aria-labelledby="energy-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">01</div>
+        <div class="sec-headings">
+          <p class="kicker">THE ENERGY LEDGER</p>
+          <h2 id="energy-title">先算一笔能量账</h2>
+          <p class="sec-lead">聚变难在两头：既要让带正电的原子核克服库仑斥力撞到一起，又要把 1.5 亿 °C 的等离子体悬空约束足够久。ITER 要验证的，是这笔能量账能不能翻过来。</p>
+        </div>
+      </header>
+
+      <div class="energy-grid">
+        <figure class="reaction-card panel-card reveal">
+          <figcaption class="card-label"><span>D–T FUSION</span><span>氘氚聚变</span></figcaption>
+          <svg class="reaction-svg" viewBox="0 0 900 300" role="img" aria-label="氘核与氚核聚变为氦4核与中子：氦4带走3.5兆电子伏特，中子带走14.1兆电子伏特。">
+            <defs>
+              <radialGradient id="rx-d" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#b9f1ff"/><stop offset="55%" stop-color="#4dd8ff"/><stop offset="100%" stop-color="#135f9a"/></radialGradient>
+              <radialGradient id="rx-t" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#ffe0a8"/><stop offset="55%" stop-color="#ffb85c"/><stop offset="100%" stop-color="#a85110"/></radialGradient>
+              <radialGradient id="rx-he" cx="40%" cy="35%" r="75%"><stop offset="0%" stop-color="#fff4dc"/><stop offset="45%" stop-color="#ffc163"/><stop offset="100%" stop-color="#ff6b1f"/></radialGradient>
+              <radialGradient id="rx-n" cx="40%" cy="35%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#bcd7ee"/><stop offset="100%" stop-color="#4a6480"/></radialGradient>
+              <radialGradient id="rx-burst" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff7dd"/><stop offset="35%" stop-color="#ffb347" stop-opacity=".9"/><stop offset="100%" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+            </defs>
+            <g opacity=".35" stroke="#7ea5d8" stroke-width="1">
+              <path d="M40 40h16M48 32v16M824 40h16M832 32v16M40 260h16M48 252v16M824 260h16M832 252v16"/>
+            </g>
+            <!-- D + T -->
+            <circle cx="92" cy="150" r="31" fill="url(#rx-d)"/>
+            <circle cx="84" cy="143" r="9" fill="#e9fbff" opacity=".65"/>
+            <text x="92" y="157" text-anchor="middle" class="rx-nuc">²H</text>
+            <text x="92" y="202" text-anchor="middle" class="rx-cap">氘核 D</text>
+            <text x="143" y="158" text-anchor="middle" class="rx-plus">+</text>
+            <circle cx="196" cy="150" r="35" fill="url(#rx-t)"/>
+            <circle cx="186" cy="142" r="9" fill="#fff3dc" opacity=".65"/>
+            <circle cx="207" cy="160" r="8" fill="#fff3dc" opacity=".5"/>
+            <circle cx="197" cy="139" r="7" fill="#fff3dc" opacity=".55"/>
+            <text x="196" y="157" text-anchor="middle" class="rx-nuc rx-nuc-dark">³H</text>
+            <text x="196" y="204" text-anchor="middle" class="rx-cap">氚核 T</text>
+            <path class="rx-flow" d="M242 150 H302" stroke="#9fb6d4" stroke-width="2" fill="none"/>
+            <path d="m296 143 8 7-8 7" stroke="#9fb6d4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- collision -->
+            <circle cx="346" cy="150" r="46" fill="url(#rx-burst)"/>
+            <path d="M346 116l7 22 22-9-12 21 21 10-23 3 5 23-20-14-14 19 1-23-23 1 17-16-15-17 23 5z" fill="#ffd28a" opacity=".9"/>
+            <text x="346" y="112" text-anchor="middle" class="rx-cap rx-cap-hot">约 1.5 × 10⁸ °C</text>
+            <!-- products -->
+            <path class="rx-flow rx-flow-hot" d="M388 136 C448 100 486 84 548 82" stroke="#ffb347" stroke-width="2.2" fill="none"/>
+            <path class="rx-flow rx-flow-ion" d="M388 164 C448 200 486 216 548 218" stroke="#7fe3ff" stroke-width="2.2" fill="none"/>
+            <circle cx="596" cy="82" r="28" fill="url(#rx-he)"/>
+            <text x="596" y="88" text-anchor="middle" class="rx-nuc rx-nuc-dark">⁴He</text>
+            <text x="640" y="74" class="rx-prod">α 粒子 · 3.5 MeV</text>
+            <text x="640" y="96" class="rx-sub">带电 → 被磁场留住，加热等离子体</text>
+            <circle cx="596" cy="218" r="23" fill="url(#rx-n)"/>
+            <text x="596" y="225" text-anchor="middle" class="rx-nuc rx-nuc-dark">n</text>
+            <text x="640" y="210" class="rx-prod rx-prod-ion">中子 · 14.1 MeV</text>
+            <text x="640" y="232" class="rx-sub">不带电 → 穿出磁场，进入包层</text>
+            <text x="450" y="286" text-anchor="middle" class="rx-foot">每次反应释放 17.6 MeV · 能量按 14.1 : 3.5 分配</text>
+          </svg>
+          <p class="reaction-eq">²H + ³H → ⁴He <span>(3.5 MeV)</span> + n <span>(14.1 MeV)</span></p>
+        </figure>
+
+        <div class="ledger panel-card reveal">
+          <div class="card-label"><span>POWER SPLIT</span><span>500 MW 去哪儿了</span></div>
+          <div class="ledger-top">
+            <div><span class="lt-k">聚变功率</span><strong>500<small>MW</small></strong></div>
+            <p>按 D–T 反应 14.1 : 3.5 的能量分支比换算（约数，非实测）</p>
+          </div>
+          <div class="split-bar" role="img" aria-label="500 兆瓦聚变功率中，约 80.1% 由中子带走，约 19.9% 由阿尔法粒子带走">
+            <span class="split-neutron" style="width:80.1%"><b>中子</b><i>≈ 80.1%</i></span>
+            <span class="split-alpha" style="width:19.9%"><b>α</b></span>
+          </div>
+          <div class="split-cards">
+            <div class="split-card split-card-n">
+              <div class="sc-head"><span class="sc-dot"></span>中子 n <em>14.1 / 17.6</em></div>
+              <strong>≈ 400.6 <small>MW</small></strong>
+              <p>不带电，不受磁场约束；在包层中被慢化，动能转成热，由冷却水带走。</p>
+            </div>
+            <div class="split-card split-card-a">
+              <div class="sc-head"><span class="sc-dot"></span>α 粒子 ⁴He <em>3.5 / 17.6</em></div>
+              <strong>≈ 99.4 <small>MW</small></strong>
+              <p>带电，被磁场留在等离子体里，通过碰撞把能量传给燃料——这就是「自加热」。</p>
+            </div>
+          </div>
+          <div class="self-heat">
+            <div class="sh-head"><span>以 50 MW 外部加热为基准</span><em>α 自加热约为外部加热的 2 倍</em></div>
+            <div class="sh-row"><span>外部加热</span><div class="sh-bar"><i style="width:50.3%"></i></div><b>50 MW</b></div>
+            <div class="sh-row sh-row-hot"><span>α 自加热</span><div class="sh-bar"><i style="width:100%"></i></div><b>≈ 99.4 MW</b></div>
+            <p class="calc-note">换算：500 × 14.1 / 17.6 = 400.6 MW；500 × 3.5 / 17.6 = 99.4 MW。Q ≥ 10 的基准点是 50 MW 外部加热进入等离子体，而不是装置的全部装机容量，更不是全厂用电。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-grid">
+        <article class="insight reveal">
+          <span class="insight-tag">DEFINITION / Q</span>
+          <h3>Q 是等离子体的「收支比」</h3>
+          <p class="formula">Q = P<sub>fusion</sub> / P<sub>heating</sub></p>
+          <p>Q ≥ 10 表示聚变功率达到进入等离子体的外部加热功率的 10 倍。它是等离子体物理的增益，不是发电效率。</p>
+        </article>
+        <article class="insight reveal">
+          <span class="insight-tag">BURNING PLASMA</span>
+          <h3>什么叫「燃烧等离子体」</h3>
+          <p>当 α 粒子自加热成为主要热源（至少占一半），外部加热可以显著调低，等离子体主要靠自身聚变产物维持温度。这在地球上从未实现过。</p>
+        </article>
+        <article class="insight insight-warn reveal">
+          <span class="insight-tag">NOT A POWER PLANT</span>
+          <h3>ITER 不发一度电</h3>
+          <p>它没有汽轮机和发电机，热最终经冷却系统排掉。500 MW 是聚变热功率，不是上网电功率；聚变电站要看 DEMO 及之后的工程增益。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 ANATOMY LAB ================= -->
+  <section class="section section-lab" id="anatomy" aria-labelledby="anatomy-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">02</div>
+        <div class="sec-headings">
+          <p class="kicker">3D CUTAWAY · ITER TOKAMAK</p>
+          <h2 id="anatomy-title">把 2.3 万吨拆开看</h2>
+          <p class="sec-lead">从悬空的等离子体，到包住它的 440 块包层、双层真空室、超导磁体与 3,850 吨杜瓦——转动、剖开、逐层拆解这台机器。模型按公开总体尺寸与部件数量程序化生成，是科普示意而非工程 CAD。</p>
+        </div>
+      </header>
+
+      <div class="lab-shell" id="lab-shell">
+        <div class="lab-stage" id="lab-stage">
+          <div class="lab-poster" aria-hidden="true">
+            <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <pattern id="lp-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M32 0H0V32" fill="none" stroke="#7ea5d8" stroke-opacity=".09" stroke-width="1"/>
+                </pattern>
+                <radialGradient id="lp-plasma" cx="50%" cy="50%" r="52%">
+                  <stop offset="0%" stop-color="#fff0c8" stop-opacity=".95"/>
+                  <stop offset="42%" stop-color="#ff9a3d" stop-opacity=".85"/>
+                  <stop offset="78%" stop-color="#ff5b2a" stop-opacity=".55"/>
+                  <stop offset="100%" stop-color="#b3285b" stop-opacity=".1"/>
+                </radialGradient>
+                <filter id="lp-glow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="12" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <linearGradient id="lp-steel" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#334155" stop-opacity=".7"/>
+                  <stop offset="100%" stop-color="#131b2b" stop-opacity=".85"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="640" fill="url(#lp-grid)"/>
+              <g fill="none" stroke-linecap="round">
+                <ellipse cx="430" cy="320" rx="310" ry="228" stroke="#7ea5d8" stroke-opacity=".22" stroke-width="2" stroke-dasharray="4 8"/>
+                <!-- TF coil case -->
+                <path d="M372 74 C588 68 704 184 704 320 C704 456 588 572 372 566" stroke="#1c5f8b" stroke-opacity=".6" stroke-width="46"/>
+                <path d="M372 86 C578 82 690 190 690 320 C690 450 578 558 372 554" stroke="#59c8f0" stroke-opacity=".5" stroke-width="3"/>
+                <path d="M372 118 C556 114 652 206 652 320 C652 434 556 526 372 522" stroke="#7f93ad" stroke-opacity=".5" stroke-width="30"/>
+                <!-- vessel & blanket -->
+                <path d="M336 144 C520 138 614 218 614 320 C614 422 520 502 336 496 C318 438 318 202 336 144 Z" fill="url(#lp-steel)" stroke="#93a6bd" stroke-opacity=".6" stroke-width="3"/>
+                <path d="M344 178 C500 172 574 236 574 320 C574 404 500 468 344 462 C330 414 330 226 344 178 Z" fill="none" stroke="#b7a78f" stroke-opacity=".55" stroke-width="14" stroke-dasharray="20 5"/>
+                <!-- plasma -->
+                <path d="M350 212 C478 204 542 254 542 320 C542 386 478 436 350 428 C334 388 334 252 350 212 Z" fill="url(#lp-plasma)" filter="url(#lp-glow)"/>
+                <path d="M356 224 C472 217 528 262 528 320 C528 378 472 423 356 416 C342 380 342 260 356 224 Z" fill="none" stroke="#ffe6b8" stroke-opacity=".65" stroke-width="2"/>
+                <path d="M366 248 C456 242 502 276 502 320 C502 364 456 398 366 392 C354 362 354 278 366 248 Z" fill="none" stroke="#ffd699" stroke-opacity=".45" stroke-width="1.5"/>
+              </g>
+              <!-- CS -->
+              <g>
+                <rect x="250" y="196" width="58" height="248" rx="10" fill="#102a40" stroke="#4fbfe8" stroke-opacity=".65" stroke-width="2"/>
+                <g fill="#1d6088" fill-opacity=".8" stroke="#6fe3ff" stroke-opacity=".4">
+                  <rect x="258" y="204" width="42" height="33" rx="5"/><rect x="258" y="243" width="42" height="33" rx="5"/><rect x="258" y="282" width="42" height="33" rx="5"/>
+                  <rect x="258" y="321" width="42" height="33" rx="5"/><rect x="258" y="360" width="42" height="33" rx="5"/><rect x="258" y="399" width="42" height="33" rx="5"/>
+                </g>
+                <line x1="278" y1="160" x2="278" y2="480" stroke="#8de6ff" stroke-opacity=".3" stroke-dasharray="3 7"/>
+              </g>
+              <!-- PF coils -->
+              <g fill="#1d6088" stroke="#59c8f0" stroke-opacity=".8" stroke-width="2">
+                <circle cx="300" cy="112" r="14"/><circle cx="480" cy="150" r="15"/><circle cx="656" cy="250" r="16"/><circle cx="656" cy="396" r="16"/><circle cx="470" cy="512" r="15"/><circle cx="300" cy="536" r="14"/>
+              </g>
+              <!-- labels -->
+              <g class="lp-labels" fill="#9db6d4" font-size="13" font-family="ui-monospace, Consolas, monospace">
+                <text x="40" y="70">POLOIDAL HALF-SECTION</text>
+                <text x="40" y="94" fill="#5b7594">PLASMA ~840 m³ · 150 MK</text>
+                <text x="566" y="478">BLANKET · 440</text>
+                <text x="566" y="500">DIVERTOR · 54</text>
+                <text x="560" y="54">TF COIL ×18 · 11.8 T</text>
+                <text x="196" y="580">CS ×6 · 13 T</text>
+              </g>
+            </svg>
+          </div>
+          <canvas id="lab-canvas" class="lab-canvas" aria-label="ITER 托卡马克三维解剖模型：可旋转、剖切、分解并切换图层与磁场模式"></canvas>
+
+          <div class="lab-topbar" role="group" aria-label="3D 视图控制">
+            <div class="tool-group" role="group" aria-label="模式">
+              <button type="button" class="tool-btn is-on" data-mode="structure" aria-pressed="true">结构</button>
+              <button type="button" class="tool-btn" data-mode="field" aria-pressed="false">磁场</button>
+            </div>
+            <div class="tool-group">
+              <button type="button" class="tool-btn is-on" id="btn-cut" aria-pressed="true">剖切</button>
+              <button type="button" class="tool-btn is-on" id="btn-rotate" aria-pressed="true">旋转</button>
+              <button type="button" class="tool-btn" id="btn-reset">重置</button>
+              <button type="button" class="tool-btn tool-icon" id="btn-zoom-in" aria-label="放大 3D 视图">+</button>
+              <button type="button" class="tool-btn tool-icon" id="btn-zoom-out" aria-label="缩小 3D 视图">−</button>
+            </div>
+          </div>
+
+          <div class="lab-legend" id="lab-legend" aria-hidden="true">
+            <span><i class="sw sw-hot"></i>等离子体 / 热</span>
+            <span><i class="sw sw-ion"></i>超导磁体</span>
+            <span><i class="sw sw-steel"></i>钢与钨结构</span>
+          </div>
+
+          <p class="field-note" id="field-note" hidden>原理示意：青色螺旋线为磁力线，橙色光点为等离子体电流方向；非数值模拟。</p>
+
+          <div class="hotspots" id="hotspots" aria-label="部件热点"></div>
+
+          <aside class="part-panel" id="part-panel" hidden aria-live="polite">
+            <button type="button" class="part-close" id="part-close" aria-label="关闭部件说明">×</button>
+            <p class="part-en" id="part-en"></p>
+            <h3 id="part-name"></h3>
+            <p id="part-summary" class="part-summary"></p>
+            <dl id="part-specs" class="part-specs"></dl>
+          </aside>
+
+          <div class="lab-dock">
+            <div class="dock-row dock-layers" id="layer-chips" role="group" aria-label="图层开关"></div>
+            <div class="dock-row dock-bottom">
+              <div class="preset-group" id="preset-buttons" role="group" aria-label="视角预设"></div>
+              <label class="explode-control" for="explode-range">
+                <span>分解 <em id="explode-val">0%</em></span>
+                <input type="range" id="explode-range" min="0" max="100" step="1" value="0">
+              </label>
+            </div>
+          </div>
+
+          <div class="lab-fallback" id="lab-fallback">
+            <strong>3D 模型未加载</strong>
+            <span>可能是 WebGL2 不可用或 Three.js CDN 无法访问。上方静态剖面与页面全部参数、图表仍可阅读。</span>
+          </div>
+          <div class="lab-loading" id="lab-loading" hidden><span></span><b>LOADING 3D MODEL</b><small>正在构建 440 块包层、18 个 TF 线圈与 9 个真空室扇区…</small></div>
+        </div>
+
+        <div class="lab-chapters" id="lab-chapters">
+          <article class="lab-chapter is-active" data-chapter="plasma">
+            <div class="lc-top"><span>01 / 05</span><span class="lc-tag">CORE PLASMA</span></div>
+            <h3>被磁场悬空的火球</h3>
+            <p>等离子体是物质的第四态：电子与原子核分离，整体呈导电的等离子体。ITER 的等离子体环大半径 6.2 m、小半径 2.0 m，截面拉成 <b>D 形</b>，体积约 840 m³，是现役最大托卡马克的六倍。</p>
+            <p>它不通电，却承载着 <b>15 MA</b> 的等离子体电流；它不接触任何材料，温度却要达到约 <b>1.5 亿 °C</b>——太阳核心的十倍。没有容器能直接盛住它，只能靠磁场把它「吊」在真空里。</p>
+            <dl class="lc-facts">
+              <div><dt>大半径 / 小半径</dt><dd>6.2 m / 2.0 m</dd></div>
+              <div><dt>等离子体电流</dt><dd>15 MA</dd></div>
+              <div><dt>等离子体体积</dt><dd>约 840 m³</dd></div>
+              <div><dt>设计目标</dt><dd>500 MW · Q ≥ 10</dd></div>
+            </dl>
+          </article>
+
+          <article class="lab-chapter" data-chapter="blanket">
+            <div class="lc-top"><span>02 / 05</span><span class="lc-tag">FIRST WALL · DIVERTOR</span></div>
+            <h3>离火最近的地方</h3>
+            <p>面向等离子体的内壁完全由 <b>440 块包层模块</b>覆盖，总面积约 600 m²。每块约 1 × 1.5 m、最重 4.6 吨，像鳞片一样排布；它们把高能中子的动能变成热，用 4 MPa、70 °C 的加压水带走，设计排热能力最高 <b>736 MW</b>。</p>
+            <p>2024 新基线把第一壁装甲从铍改为<b>全钨</b>：钨熔点高、溅射低、燃料滞留少，更接近未来聚变电站。底部的 <b>54 个偏滤器盒体</b>（每个约 10 吨）像排气口，排出氦灰和杂质，承受 10 MW/m² 稳态、20 MW/m² 慢瞬态的热流，并计划由远程维护更换。</p>
+            <dl class="lc-facts">
+              <div><dt>包层模块</dt><dd>440 块 · 约 600 m²</dd></div>
+              <div><dt>主动冷却排热</dt><dd>最高 736 MW</dd></div>
+              <div><dt>第一壁装甲</dt><dd>钨（新基线）</dd></div>
+              <div><dt>偏滤器</dt><dd>54 盒体 · 10–20 MW/m²</dd></div>
+            </dl>
+          </article>
+
+          <article class="lab-chapter" data-chapter="vessel">
+            <div class="lc-top"><span>03 / 05</span><span class="lc-tag">VESSEL · CRYOSTAT</span></div>
+            <h3>两层壳，两种职责</h3>
+            <p>内层是<b>真空室</b>：9 个 40° 的双层不锈钢扇区焊成环形，外径 19.4 m、高 11.4 m，净重约 5,200 吨，装上包层和偏滤器后约 8,500 吨。双层壁之间流动着冷却水，夹层里约 9,000 块含硼/铁磁性钢屏蔽块负责慢化中子、抑制磁场纹波。44 个窗口把加热、诊断、加料和远程维护送进腔内。</p>
+            <p>外层是<b>杜瓦</b>：内径 28 m、高约 29–30 m、重 3,850 吨的不锈钢高真空腔，为超导磁体维持 4 K 级低温绝热环境，真空泵容积 8,500 m³。注意：真空室才是放射性包容的第一道屏障，杜瓦是真空绝热容器。</p>
+            <dl class="lc-facts">
+              <div><dt>真空室</dt><dd>9 × 40° · 19.4 × 11.4 m</dd></div>
+              <div><dt>真空室内体积</dt><dd>1,400 m³ · 44 个窗口</dd></div>
+              <div><dt>杜瓦</dt><dd>内径 28 m · 3,850 t</dd></div>
+              <div><dt>杜瓦底座</dt><dd>1,250 t（最重单件）</dd></div>
+            </dl>
+          </article>
+
+          <article class="lab-chapter" data-chapter="magnet">
+            <div class="lc-top"><span>04 / 05</span><span class="lc-tag">SUPERCONDUCTING MAGNETS</span></div>
+            <h3>一万吨磁体，把火球捏成 D 形</h3>
+            <p>整个磁体系统约 <b>10,000 吨</b>，储存 <b>51 GJ</b> 磁能，用约 4 K 的超临界氦冷却，导体是 Nb₃Sn 与 NbTi 的管内电缆超导体。18 个 D 形 <b>环向场（TF）线圈</b>各高 17 m、宽 9 m，产生最高 11.8 T 的环向场；6 个<b>极向场（PF）线圈</b>最大直径 24 m，负责给等离子体塑形；中心的 <b>中心螺线管（CS）</b>由 6 个独立模块叠成 13 m（含支撑结构 18 m），感应出 15 MA 电流。</p>
+            <p>此外还有 18 个校正线圈修正制造与安装带来的磁场误差，31 条超导馈线把电与低温介质送进磁体。</p>
+            <dl class="lc-facts">
+              <div><dt>TF 线圈</dt><dd>18 个 · 11.8 T · 41 GJ</dd></div>
+              <div><dt>PF 线圈</dt><dd>6 个 · 最大直径 24 m</dd></div>
+              <div><dt>中心螺线管</dt><dd>6 模块 · 13 T · 6.4 GJ</dd></div>
+              <div><dt>总储能 / 重量</dt><dd>51 GJ / 约 10,000 t</dd></div>
+            </dl>
+          </article>
+
+          <article class="lab-chapter" data-chapter="engineering">
+            <div class="lc-top"><span>05 / 05</span><span class="lc-tag">SCALE & INTEGRATION</span></div>
+            <h3>2.3 万吨，一百万件部件</h3>
+            <p>把上面所有层装回去，就是约 <b>23,000 吨</b>的 ITER 托卡马克——相当于三座埃菲尔铁塔的金属重量，由约 <b>100 万件部件</b>集成。它坐在 30 m 深的混凝土基坑里，上面是 60 m 地上 + 13 m 地下的托卡马克主机楼，整块平台占地 42 公顷。</p>
+            <p>总装从下往上进行：2020 年 5 月吊装 1,250 吨杜瓦底座；2026 年 11 月 27 日，9 个真空室扇区模块中的第 7 个就位，剩余两个计划 2027 年二季度前安装，随后进行环向焊接闭合真空室。</p>
+            <dl class="lc-facts">
+              <div><dt>装置总重</dt><dd>约 23,000 t</dd></div>
+              <div><dt>部件数量</dt><dd>约 100 万件</dd></div>
+              <div><dt>主机楼</dt><dd>60 m 地上 + 13 m 地下</dd></div>
+              <div><dt>当前进展</dt><dd>7 / 9 真空室模块就位</dd></div>
+            </dl>
+            <a class="chapter-link" href="#timeline">查看完整时间线 <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+      </div>
+      <p class="fine-note lab-note">操作：拖动旋转 · 顶部切换「结构 / 磁场」、剖切与旋转 · 底部切换图层、视角预设与分解滑块。滚轮保持页面滚动，缩放请用 ＋ / −。</p>
+    </div>
+  </section>
+
+  <!-- ================= 03 MAGNETS ================= -->
+  <section class="section section-alt" id="magnets" aria-labelledby="magnets-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">03</div>
+        <div class="sec-headings">
+          <p class="kicker">MAGNETIC CAGE</p>
+          <h2 id="magnets-title">看不见的笼子，怎么编出来</h2>
+          <p class="sec-lead">单独一个环向场只能让带电粒子绕圈，正电荷向上漂、负电荷向下漂，电流会把等离子体撕开。真正把它稳住的是环向场与极向场叠加成的螺旋磁力线。</p>
+        </div>
+      </header>
+
+      <div class="magnet-grid">
+        <figure class="panel-card poloidal-card reveal">
+          <figcaption class="card-label"><span>POLOIDAL SECTION</span><span>极向截面 · 半侧示意</span></figcaption>
+          <div id="poloidal-diagram" class="poloidal-diagram" role="img" aria-label="ITER 极向截面示意：中心螺线管、D 形等离子体、嵌套磁面、环向场线圈与极向场线圈的相对位置"></div>
+          <div class="diagram-legend">
+            <span><i class="sw sw-hot"></i>等离子体 / 磁面</span>
+            <span><i class="sw sw-ion"></i>TF · PF · CS</span>
+            <span><i class="sw sw-steel"></i>真空室 / 杜瓦</span>
+          </div>
+          <p class="fine-note">半侧展开以便读图：实际装置绕中心轴旋转对称。数值为总体位置，轮廓为示意。</p>
+        </figure>
+
+        <div class="magnet-copy">
+          <ol class="principles">
+            <li class="principle reveal">
+              <span class="pr-num">01</span>
+              <div>
+                <h3>环向场：先把粒子圈住</h3>
+                <p>18 个 D 形 TF 线圈沿环向均匀排开，在等离子体里建立 5.3 T（R = 6.2 m 处）的环向磁场，线圈导体处最高 11.8 T。带电粒子只能沿磁力线做回旋运动，很难横穿磁力线跑到壁上。</p>
+              </div>
+            </li>
+            <li class="principle reveal">
+              <span class="pr-num">02</span>
+              <div>
+                <h3>等离子体电流：自己造出极向场</h3>
+                <p>15 MA 的环向等离子体电流本身就是一根巨大的导线，在周围产生极向磁场。它与环向场叠加，磁力线变成绕环面盘旋的螺旋线，把上下漂移短路掉。</p>
+              </div>
+            </li>
+            <li class="principle reveal">
+              <span class="pr-num">03</span>
+              <div>
+                <h3>中心螺线管：变压器的初级绕组</h3>
+                <p>6 个 CS 模块位于轴心，储能 6.4 GJ、中心最高 13 T。电流爬升时像变压器初级线圈一样在等离子体环中感应出电流，并在 300–500 s 的脉冲中维持它；预紧结构要顶住约 60 MN 的轴向力。</p>
+              </div>
+            </li>
+            <li class="principle reveal">
+              <span class="pr-num">04</span>
+              <div>
+                <h3>PF 线圈与校正线圈：塑形、稳定、纠错</h3>
+                <p>6 个 PF 线圈（最大直径 24 m）把等离子体拉成 D 形、形成偏滤器位形并控制位置；18 个校正线圈修正制造与装配误差；真空室内还有 2 组垂直稳定线圈和 27 个 ELM 线圈，抑制边界局域模。</p>
+              </div>
+            </li>
+          </ol>
+          <div class="magnet-stats reveal">
+            <div><b>18</b><span>TF 线圈</span></div>
+            <div><b>6</b><span>PF 线圈</span></div>
+            <div><b>6</b><span>CS 模块</span></div>
+            <div><b>18</b><span>校正线圈</span></div>
+            <div><b>51 GJ</b><span>总磁能</span></div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-field" id="open-field-mode">在 3D 解剖台查看磁场模式 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 HEATING & FUEL ================= -->
+  <section class="section" id="fuel" aria-labelledby="fuel-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">04</div>
+        <div class="sec-headings">
+          <p class="kicker">HEATING · FUEL CYCLE</p>
+          <h2 id="fuel-title">烧到 1.5 亿度，再喂给它燃料</h2>
+          <p class="sec-lead">欧姆加热只能把等离子体带到约 1,000–1,500 万 °C；再往上，必须靠中性束和高频电磁波。燃料则只有几克在腔内循环，氚还要靠包层里的锂来「生」。</p>
+        </div>
+      </header>
+
+      <div class="heating-grid">
+        <article class="heat-card reveal">
+          <p class="hc-tag">NEUTRAL BEAM · NBI</p>
+          <h3>中性束注入</h3>
+          <p class="hc-big">2 × 16.5 <small>MW</small></p>
+          <p>把负氘离子加速到 1 MeV，再中和成不带电的氘原子射入等离子体——不带电才能穿过磁场，靠碰撞交出能量。主机预留了第三台的位置。</p>
+          <ul><li>2 台加热中性束</li><li>1 MeV 负离子源</li><li>另有 1 台诊断中性束</li></ul>
+        </article>
+        <article class="heat-card reveal">
+          <p class="hc-tag">ELECTRON CYCLOTRON · ECRH</p>
+          <h3>电子回旋加热</h3>
+          <p class="hc-big">40 → 67 <small>MW</small></p>
+          <p>170 GHz 的毫米波与电子回旋频率共振，回旋管产生高功率波束，经传输线送入窗口。它还能定点沉积功率、抑制不稳定性，也是全钨壁下控制钨杂质的关键。</p>
+          <ul><li>170 GHz · 1 MW 级回旋管</li><li>新基线 SRO 40 MW</li><li>DT 阶段 60–67 MW</li></ul>
+        </article>
+        <article class="heat-card reveal">
+          <p class="hc-tag">ION CYCLOTRON · ICRH</p>
+          <h3>离子回旋加热</h3>
+          <p class="hc-big">10 → 20 <small>MW</small></p>
+          <p>用 40–55 MHz 的射频波，通过天线直接加热等离子体中的离子。新基线里它的比重被调低，以配合全钨壁并降低天线附近的杂质风险。</p>
+          <ul><li>40–55 MHz 射频源</li><li>SRO 10 MW</li><li>后续阶段 20 MW</li></ul>
+        </article>
+      </div>
+
+      <div class="heat-table-card panel-card reveal">
+        <div class="table-head">
+          <div>
+            <p class="card-label"><span>BASELINE 2024</span><span>新基线加热配置</span></p>
+            <h3>三个阶段，逐步加码</h3>
+          </div>
+          <p class="table-note">表中为安装 / 可用加热能力（MW）；「—」表示该阶段未配置。</p>
+        </div>
+        <p class="table-hint">手机可左右滑动查看完整表格 →</p>
+        <div class="table-scroll">
+          <table class="heat-table">
+            <thead>
+              <tr><th>阶段</th><th>ECRH<br><small>170 GHz</small></th><th>NBI<br><small>1 MeV</small></th><th>ICRH<br><small>40–55 MHz</small></th><th>主要目标</th></tr>
+            </thead>
+            <tbody>
+              <tr><th><span>SRO</span>研究运行开始</th><td>40</td><td>—</td><td>10</td><td>氢 / 氘–氘等离子体；长脉冲达到 15 MA 全磁能；D 的 H 模</td></tr>
+              <tr><th><span>DT-1</span>首次氘氚</th><td>60–67</td><td>33</td><td>10–20</td><td>可重复实现 Q ≥ 10、500 MW、300–500 s；TBM 产氚试验（约 1% 寿命中子注量）</td></tr>
+              <tr><th><span>DT-2</span>最终配置</th><td>≤ 67</td><td>≤ 49.5</td><td>≤ 20</td><td>高占空比 Q ≥ 10；Q ≥ 5 的 1,000–3,000 s 长脉冲 / 稳态；累计到最终中子注量</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="calc-note">Q ≥ 10 的基准点始终按「50 MW 外部加热进入等离子体、产生 500 MW 聚变功率」计算；上表是装置可用的加热能力，两者不是同一个量。SRO 阶段还未进入氘氚运行，不产生 Q ≥ 10 的聚变功率。</p>
+      </div>
+
+      <div class="fuel-grid">
+        <div class="fuel-copy reveal">
+          <p class="kicker">TRITIUM & FUEL LOOP</p>
+          <h3>氚从哪来？</h3>
+          <p>氘可以从海水里提取——每立方米海水约含 33 g 氘。氚却几乎是「现取现用」：全球库存约 <b>20 kg</b>，半衰期只有约 12 年，自然界几乎没有存量。未来聚变电站必须在包层里用中子轰击锂来增殖氚：</p>
+          <p class="formula formula-inline">⁶Li + n → T + ⁴He <span>(+ 4.8 MeV)</span></p>
+          <p>ITER 不会实现氚自持，但会在真空室窗口装上 <b>试验包层模块（TBM）</b>，同时测试水冷锂铅、氦冷陶瓷球等四种概念，回答「氚能不能在堆内造出来并提取」。</p>
+          <dl class="fuel-facts">
+            <div><dt>腔内燃料存量</dt><dd>&lt; 1 g</dd></div>
+            <div><dt>弹丸注入速度</dt><dd>最高 3,600 km/h</dd></div>
+            <div><dt>全球氚库存</dt><dd>约 20 kg</dd></div>
+            <div><dt>将来 1,000 MW 级聚变电站</dt><dd>约 250 kg 燃料 / 年</dd></div>
+          </dl>
+        </div>
+
+        <div class="fuel-flow reveal" role="img" aria-label="ITER 燃料循环示意：氘来自海水，氚由锂包层增殖；燃料以气体和冷冻弹丸注入等离子体；排气经氚工厂回收未燃氚；包层吸收中子产热，由冷却水带走。">
+          <div class="ff-head"><span>FUEL CYCLE</span><span>闭环示意</span></div>
+          <div class="ff-grid">
+            <div class="ff-node ff-node-blue">
+              <span class="ff-id">01</span><b>氘 D</b><small>海水提取 · 每 m³ 约 33 g</small>
+            </div>
+            <div class="ff-node ff-node-blue">
+              <span class="ff-id">02</span><b>氚 T</b><small>锂包层增殖 · TBM 在 ITER 测试</small>
+            </div>
+            <div class="ff-arrow" aria-hidden="true"><i></i></div>
+            <div class="ff-node ff-node-hot">
+              <span class="ff-id">03</span><b>注入</b><small>气体喷射 + 毫米级 D–T 冰丸</small>
+            </div>
+            <div class="ff-node ff-node-core">
+              <span class="ff-id">04</span><b>等离子体</b><small>约 1.5 亿 °C · D + T 聚变</small>
+            </div>
+            <div class="ff-node ff-node-steel">
+              <span class="ff-id">05</span><b>排气与氚工厂</b><small>回收未燃氚 · 分离氦灰 · 送回 03</small>
+            </div>
+            <div class="ff-node ff-node-steel">
+              <span class="ff-id">06</span><b>包层 → 冷却水</b><small>中子产热被带出 · ITER 直接排热，不发电</small>
+            </div>
+          </div>
+          <div class="ff-loop" aria-hidden="true">
+            <span>03 注入 → 04 燃烧 → 05 回收 ↺ 03</span>
+          </div>
+          <p class="fine-note">ITER 只测试产氚模块，不设在线氚增殖回路；未来电站需实现氚自持。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 TIMELINE ================= -->
+  <section class="section section-alt" id="timeline" aria-labelledby="timeline-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">05</div>
+        <div class="sec-headings">
+          <p class="kicker">BASELINE 2024 · ROADMAP</p>
+          <h2 id="timeline-title">四十年的路，和一份新时刻表</h2>
+          <p class="sec-lead">ITER 的概念在 1985 年冷战中提出，2006 年七方签约，2020 年进入总装。2024 年 7 月公布的新基线不再追求「先造一个低参数等离子体的象征性里程碑」，而是用更完整的装置直接开始真正的科研运行。</p>
+        </div>
+      </header>
+
+      <div class="timeline-layout">
+        <ol class="timeline">
+          <li class="tl-item is-done">
+            <span class="tl-year">1985</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>日内瓦峰会 · 倡议提出</h3><p>在日内瓦峰会上，苏联领导人戈尔巴乔夫向美国总统里根提议合作开发聚变能，ITER 计划由此发端。</p></div>
+          </li>
+          <li class="tl-item is-done">
+            <span class="tl-year">2006</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>七方签署协定</h3><p>2006 年 11 月 21 日，欧盟、中国、印度、日本、韩国、俄罗斯、美国在巴黎爱丽舍宫签署《联合实施协定》。</p></div>
+          </li>
+          <li class="tl-item is-done">
+            <span class="tl-year">2007</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>ITER 组织成立</h3><p>随着各方批准条约为期 35 年的国际协定，ITER 组织于 2007 年 10 月 24 日正式成立，总部设在法国南部卡达拉舍（圣保罗-莱兹-迪朗斯）。</p></div>
+          </li>
+          <li class="tl-item is-done">
+            <span class="tl-year">2010</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>现场建设开工</h3><p>42 公顷人造平台上开始建造主机大厅与配套厂房；托卡马克主机楼深 13 m 地下、60 m 地上。</p></div>
+          </li>
+          <li class="tl-item is-done">
+            <span class="tl-year">2020</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>总装开始</h3><p>3 月主机楼交付，5 月吊装最重的单件——1,250 吨杜瓦底座，托卡马克进入总装阶段。</p></div>
+          </li>
+          <li class="tl-item is-done">
+            <span class="tl-year">2024</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>Baseline 2024 新基线公布</h3><p>7 月 3 日公布新基准：2034 年开始研究运行、2036 年达到全磁能与等离子体电流、2039 年开始氘氚运行；第一壁由铍改为全钨，ECH 大幅加强，额外成本约 50 亿欧元。</p></div>
+          </li>
+          <li class="tl-item is-now">
+            <span class="tl-year">2026</span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>第 7 / 9 个真空室扇区模块就位</h3><p>11 月 25–26 日，第 9 号真空室扇区模块完成首次「双侧受限」嵌装，总重近 1,400 吨（含吊具），两侧余量仅约 5 cm。9 个模块中已有 7 个就位。</p></div>
+          </li>
+          <li class="tl-item is-plan">
+            <span class="tl-year">2027 <small>计划</small></span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>剩余 2 个扇区模块 · 环向焊接</h3><p>最后两个不规则构型模块计划在 2027 年二季度前安装，随后把 9 个扇区焊成闭合的真空室环。</p></div>
+          </li>
+          <li class="tl-item is-plan is-key">
+            <span class="tl-year">2034 <small>计划</small></span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>研究运行开始（SRO）</h3><p>以带偏滤器、包层屏蔽块和全钨第一壁的更完整装置起步，先用氢 / 氘–氘等离子体调试；40 MW ECH + 10 MW ICH 加热，目标实现 15 MA 全磁能长脉冲运行与氘的 H 模。</p></div>
+          </li>
+          <li class="tl-item is-plan">
+            <span class="tl-year">2036 <small>计划</small></span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>全磁能与等离子体电流</h3><p>新基线把实现全磁能的目标定在 2036 年，较 2016 基线晚 3 年。</p></div>
+          </li>
+          <li class="tl-item is-plan is-key">
+            <span class="tl-year">2039 <small>计划</small></span><div class="tl-dot"></div>
+            <div class="tl-body"><h3>氘氚运行开始（DT-1 → DT-2）</h3><p>2039 年开始 D–T 运行，较 2016 基线晚 4 年。DT-1 以有限中子注量验证 Q ≥ 10、500 MW、300–500 s 与 TBM 产氚；DT-2 在装置最终配置下冲击高占空比 Q ≥ 10 与 Q ≥ 5 的 1,000–3,000 s 长脉冲。</p></div>
+          </li>
+        </ol>
+
+        <aside class="baseline-card panel-card reveal">
+          <p class="card-label"><span>WHY A NEW BASELINE</span><span>为什么重定基线</span></p>
+          <h3>不是简单「延期」，而是换一种起点</h3>
+          <ul class="baseline-list">
+            <li><b>旧计划不可行</b>2016 基线原定 2025 年首等离子体、2035 年氘氚运行；疫情、首件制造难题与核许可让进度无法维持。</li>
+            <li><b>跳过「象征性首等离子体」</b>不再用「裸机」做低能量、低电流的首等离子体，而是等偏滤器、包层屏蔽块等装好后直接开始有科学价值的研究运行。</li>
+            <li><b>第一壁：铍 → 钨</b>钨熔点高、溅射低、氚滞留少，也更贴近未来聚变电站；代价是需要更强的 ECRH 与硼化来抑制钨杂质辐射。</li>
+            <li><b>加热结构调整</b>SRO 即配 40 MW ECH + 10 MW ICH；DT-1 的 ECH 提升到 60–67 MW，NBI 33 MW。</li>
+            <li><b>额外成本约 €5 bn</b>ITER 组织层面的追加成本约 50 亿欧元，最终由各方确认。</li>
+          </ul>
+          <div class="status-banner">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <div><b>现在进行到哪？</b><span>2026-11-27：7 / 9 真空室扇区模块已就位；下一步：剩余 2 个模块安装 → 环向焊接 → 系统集成与调试。</span></div>
+          </div>
+          <p class="fine-note">2027 及之后的年份均为计划目标，可能随工程进展调整。</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 SCALE / MEMBERS / SAFETY ================= -->
+  <section class="section" id="scale" aria-labelledby="scale-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">06</div>
+        <div class="sec-headings">
+          <p class="kicker">SCALE · PARTNERS · SAFETY</p>
+          <h2 id="scale-title">一个人造恒星级的工程</h2>
+          <p class="sec-lead">ITER 的规模不只在磁体与真空室：它把 34 个国家、数千名工程师和跨越几十年的供应链，组织进同一台机器。</p>
+        </div>
+      </header>
+
+      <div class="scale-grid">
+        <article class="scale-card reveal"><span class="sc-k">MASS</span><strong>23,000 <small>t</small></strong><h3>相当于三座埃菲尔铁塔</h3><p>整台托卡马克的金属重量；其中约 400,000 吨（含建筑）压在主机复合体的底板上，超过帝国大厦的重量。</p></article>
+        <article class="scale-card reveal"><span class="sc-k">TEMPERATURE</span><strong>150 <small>million °C</small></strong><h3>太阳核心的 10 倍</h3><p>太阳靠巨大引力补偿低密度；地球上只能把等离子体加热到更高温度，让原子核有足够动能穿越库仑势垒。</p></article>
+        <article class="scale-card reveal"><span class="sc-k">BUILDING</span><strong>73 <small>m</small></strong><h3>60 m 地上 + 13 m 地下</h3><p>托卡马克主机楼比巴黎凯旋门略高，核心装置坐在 30 m 深的混凝土基坑里。</p></article>
+        <article class="scale-card reveal"><span class="sc-k">SITE</span><strong>42 <small>ha</small></strong><h3>约 60 个足球场的平台</h3><p>整个 ITER 场地约 180 公顷，核心平台 1 km × 400 m；约 5,000 人在这里工作。</p></article>
+        <article class="scale-card reveal"><span class="sc-k">COMPLEXITY</span><strong>1 <small>million 部件</small></strong><h3>一千万个零件</h3><p>约 100 万件部件、1,000 万个零件来自七个成员方的实验室与工厂，由 ITER 组织统一集成和总装。</p></article>
+        <article class="scale-card reveal"><span class="sc-k">WASTE HEAT</span><strong>500 <small>MW</small></strong><h3>以热的形式产生，也以热的形式排掉</h3><p>包层和偏滤器把热交给冷却水，再经冷却塔排向环境——ITER 不设发电回路，这是实验装置与电站的根本差别。</p></article>
+      </div>
+
+      <div class="members-block reveal">
+        <div class="members-head">
+          <div><p class="kicker">SEVEN MEMBERS</p><h3>七方共建，法国东道</h3></div>
+          <p>ITER 是政府间大科学工程：欧盟以 Euratom 名义作为东道方承担约 45% 的建造份额，中国、印度、日本、韩国、俄罗斯、美国各承担其余部分，大部分以实物部件交付。</p>
+        </div>
+        <div class="member-grid">
+          <div class="member"><span class="m-code">CN</span><b>中国</b><small>China</small><em>2006 加入</em></div>
+          <div class="member member-host"><span class="m-code">EU</span><b>欧盟</b><small>Euratom · 东道方</small><em>约 45% 份额</em></div>
+          <div class="member"><span class="m-code">IN</span><b>印度</b><small>India</small><em>2006 加入</em></div>
+          <div class="member"><span class="m-code">JP</span><b>日本</b><small>Japan</small><em>2006 加入</em></div>
+          <div class="member"><span class="m-code">KR</span><b>韩国</b><small>Korea</small><em>2006 加入</em></div>
+          <div class="member"><span class="m-code">RU</span><b>俄罗斯</b><small>Russia</small><em>2006 加入</em></div>
+          <div class="member"><span class="m-code">US</span><b>美国</b><small>United States</small><em>2006 加入</em></div>
+        </div>
+        <p class="fine-note">注：瑞士在 2014–2020 年通过 Euratom 参与，自 2026-01-01 起重新成为参与国并加入 Fusion for Energy；ITER 官网因此表述为「27 个欧盟成员国 + 中、印、日、韩、俄、美 + 瑞士」共 34 个国家。英国在脱欧后已停止参与新合同。</p>
+      </div>
+
+      <div class="safety-grid">
+        <article class="safety-card reveal">
+          <span class="safe-ico" aria-hidden="true">01</span>
+          <h3>不会发生链式反应</h3>
+          <p>聚变堆里没有裂变堆那种自持链式反应。等离子体靠外部条件维持，一旦约束或加料失控，它会迅速冷却、反应停止；不存在「堆芯熔毁」式的失控。</p>
+        </article>
+        <article class="safety-card reveal">
+          <span class="safe-ico" aria-hidden="true">02</span>
+          <h3>两道「壳」各司其职</h3>
+          <p>真空室是放射性包容的第一道屏障，双层钢壁、冷却水与屏蔽块共同屏蔽中子、包容活化产物；杜瓦只负责高真空绝热。ITER 于 2012 年获法国核运营许可。</p>
+        </article>
+        <article class="safety-card reveal">
+          <span class="safe-ico" aria-hidden="true">03</span>
+          <h3>废物与氚要管，但不是裂变高放</h3>
+          <p>聚变没有裂变链式反应，也不产生裂变堆式的长寿命高放废物；但中子会活化结构材料，氚具有放射性，必须严格包容、回收与监测。退役废物仍需按法国法规分类处置。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 LIMITS / CHALLENGES ================= -->
+  <section class="section section-alt" id="challenges" aria-labelledby="challenges-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">07</div>
+        <div class="sec-headings">
+          <p class="kicker">WHAT ITER CAN — AND CANNOT — DO</p>
+          <h2 id="challenges-title">ITER 能做什么，不能做什么</h2>
+          <p class="sec-lead">把 ITER 当成「人造太阳发电站」会误解它。它是一台实验装置：用聚变能增益 Q 衡量等离子体物理，用工程与核环境测试为下一步 DEMO 铺路。</p>
+        </div>
+      </header>
+
+      <div class="limits-grid">
+        <article class="limit-card limit-yes reveal">
+          <p class="kicker">WILL DEMONSTRATE</p>
+          <h3>它要证明的</h3>
+          <ul>
+            <li>氘氚等离子体达到 <b>Q ≥ 10</b>：50 MW 加热输入、500 MW 聚变功率、300–500 s 脉冲。</li>
+            <li>实现<b>燃烧等离子体</b>：α 粒子自加热成为主导，理解并控制它。</li>
+            <li>在反应堆尺度集成超导磁体、加热、诊断、低温、遥控维护与氚处理。</li>
+            <li>测试锂包层<b>氚增殖</b>概念与四种试验包层模块。</li>
+            <li>在 DT-2 探索 <b>Q ≥ 5</b> 的 1,000–3,000 s 长脉冲 / 稳态运行。</li>
+            <li>在真实聚变中子环境下验证材料、部件与安全许可路径。</li>
+          </ul>
+        </article>
+        <article class="limit-card limit-no reveal">
+          <p class="kicker">WILL NOT DO</p>
+          <h3>它不会做的</h3>
+          <ul>
+            <li>不发电：没有汽轮机、发电机与上网回路，500 MW 是聚变热功率。</li>
+            <li>不证明工程增益：<b>Q<sub>plasma</sub> ≠ Q<sub>engine</sub></b>，全厂用电远高于 50 MW 加热输入。</li>
+            <li>不实现氚自持：只测试 TBM 模块，不建完整在线增殖与提取回路。</li>
+            <li>不是 DEMO 或商业电站：材料寿命、可用率与经济性仍待后续装置验证。</li>
+            <li>不解决所有聚变路线：它验证的是托卡马克磁约束路线，而非仿星器、惯性约束等全部方案。</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3 class="challenge-head reveal">仍在攻关的六件事</h3>
+      <div class="challenge-grid">
+        <article class="challenge-card reveal"><span>01</span><h4>全钨壁与杂质控制</h4><p>钨耐热却容易让等离子体辐射掉能量。需要 60–67 MW 级 ECRH 中心加热、硼化壁处理和 ELM 控制，把芯部钨浓度压在约 10⁻⁵ 量级。</p></article>
+        <article class="challenge-card reveal"><span>02</span><h4>ELM 与破裂缓解</h4><p>边界局域模（ELM）会周期性冲击靶板，破裂则可能损坏第一壁。27 个 ELM 线圈、快速垂直稳定线圈与碎裂弹丸注入系统都在为此准备。</p></article>
+        <article class="challenge-card reveal"><span>03</span><h4>偏滤器热负荷</h4><p>稳态 10 MW/m²、瞬态 20 MW/m² 超过航天器再入热流；54 个钨靶盒体必须在强辐射下远程更换，材料与几何都在持续优化。</p></article>
+        <article class="challenge-card reveal"><span>04</span><h4>氚自持与燃料循环</h4><p>全球约 20 kg 氚库存远不足以支撑电站。产氚包层、氚提取、防渗透与精确衡算，是从 ITER 到 DEMO 之间最硬的门槛之一。</p></article>
+        <article class="challenge-card reveal"><span>05</span><h4>中子注量与材料寿命</h4><p>DT-2 的最终目标中子注量约 3 × 10²⁷ 个中子，远高于现役装置。结构材料在高能中子下会肿胀、脆化并活化，寿命数据只能边跑边积累。</p></article>
+        <article class="challenge-card reveal"><span>06</span><h4>百万部件级的集成</h4><p>4 K 磁体、1.5 亿 °C 等离子体、万分之一帕（10⁻⁴ Pa）级杜瓦真空与核许可共处一室。新基线第一阶段还用惰性冷却的临时第一壁降低风险，之后换成最终水冷钨壁。</p></article>
+      </div>
+
+      <blockquote class="closing-quote reveal">
+        <p>ITER 的价值不在于点亮一盏灯，而在于证明聚变等离子体可以自持地燃烧，并把建造聚变电站所需的技术放进同一台机器里验证。</p>
+        <footer>读到这里，你已经比大多数「人造太阳」标题党更懂 ITER 了。</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ================= 08 SOURCES ================= -->
+  <section class="section section-sources" id="sources" aria-labelledby="sources-title">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <div class="sec-num">08</div>
+        <div class="sec-headings">
+          <p class="kicker">SOURCES & NOTES</p>
+          <h2 id="sources-title">数据来源、口径与免责声明</h2>
+          <p class="sec-lead">页面数据核对至 <b>2026-12</b>。参数取自 ITER 组织官网、2024 新基线同行评议论文与公开进展通报；派生数值在正文标明「换算 / 约」。</p>
+        </div>
+      </header>
+
+      <div class="sources-grid">
+        <aside class="source-notes reveal">
+          <div class="note-card panel-card">
+            <h3>口径说明</h3>
+            <ul>
+              <li><b>等离子体体积</b>：ITER「真空室」页面写 840 m³，「Facts &amp; Figures」写 830 m³；正文采用「约 840 m³」并保留此差异。</li>
+              <li><b>TF 线圈单重</b>：「Magnets」页面写约 330 t，「Facts &amp; Figures」写约 310 t；正文写 310–330 t。</li>
+              <li><b>Q ≥ 10 脉冲长度</b>：新基线论文的 DT-1 / DT-2 目标为 300–500 s；ITER 设计概况页另写 400–600 s。正文以新基线研究计划为主。</li>
+              <li><b>加热功率</b>：50 MW 是计算 Q 时进入等离子体的加热功率；新基线给出的 40 / 60–67 MW ECH 等是分阶段安装与可用能力。</li>
+              <li><b>时间表</b>：2034 / 2036 / 2039 为 2024 新基线目标；其中 2036 与 2039 见 ITER 官方发布，2034 见 2024-07-03 基线报道与 Physics World 报道。</li>
+              <li><b>国家数</b>：ITER 官网 2026 年更新为 34 国（含 2026 年起重新参与的瑞士），日常仍以「七方成员」表述。</li>
+            </ul>
+          </div>
+          <div class="note-card panel-card note-card-warn">
+            <h3>3D 模型说明</h3>
+            <p>模型由代码程序化生成，采用公开总体尺寸（约 19.4 m 真空室外径、17 × 9 m TF 线圈、28 m 杜瓦内径等）和官方部件数量（18 TF、6 PF、6 CS 模块、18 校正线圈、440 包层模块、54 偏滤器盒体、9 真空室扇区），但 D 形轮廓、端口分布、冷屏、线圈细节与剖切角度均做了简化，<b>不是 ITER 工程 CAD，也不代表最终装配状态</b>。磁场模式为原理示意，不是数值模拟结果。</p>
+            <p>本页为个人科普作品，非 ITER 组织官方页面；ITER 名称与相关事实归各权利方所有。</p>
+          </div>
+        </aside>
+
+        <ol class="source-list reveal">
+          <li id="src-1"><span>01</span><div><a href="https://www.iter.org/few-lines" target="_blank" rel="noopener noreferrer">ITER Organization · In a Few Lines</a><small>项目定位、七方成员、瑞士 2026 年重新参与、ITER 目标</small></div></li>
+          <li id="src-2"><span>02</span><div><a href="https://www.iter.org/facts-figures" target="_blank" rel="noopener noreferrer">ITER Organization · Facts &amp; Figures</a><small>150 MK、23,000 t、500 MW / Q≥10、830 m³、310 t、40 万 t、42 ha、5,000 人、73 m、9 万 km 级 Nb₃Sn 线材等</small></div></li>
+          <li id="src-3"><span>03</span><div><a href="https://www.iter.org/machine/what-tokamak" target="_blank" rel="noopener noreferrer">ITER Organization · What is a tokamak?</a><small>托卡马克原理、欧姆击穿与加热、1.5 亿 °C、尺寸对比</small></div></li>
+          <li id="src-4"><span>04</span><div><a href="https://www.iter.org/mach/magnets" target="_blank" rel="noopener noreferrer">ITER Organization · Magnets</a><small>10,000 t、51 GJ、4 K；18 TF 11.8 T / 41 GJ；6 PF 24 m / 4 GJ；CS 6 模块 13 m / 13 T / 6.4 GJ / 60 MN；18 校正线圈；31 馈线</small></div></li>
+          <li id="src-5"><span>05</span><div><a href="https://www.iter.org/machine/vacuum-vessel" target="_blank" rel="noopener noreferrer">ITER Organization · Vacuum Vessel</a><small>9 扇区、双层壁、19.4 m × 11.4 m、5,200 / 8,500 t、1,400 m³、840 m³ 等离子体、44 窗口、9,000 屏蔽块、双层冷屏 80–100 K</small></div></li>
+          <li id="src-6"><span>06</span><div><a href="https://www.iter.org/machine/blanket" target="_blank" rel="noopener noreferrer">ITER Organization · Blanket</a><small>440 模块、600 m²、1 × 1.5 m、4.6 t、736 MW、4 MPa / 70 °C、铍改钨与硼化</small></div></li>
+          <li id="src-7"><span>07</span><div><a href="https://www.iter.org/machine/divertor" target="_blank" rel="noopener noreferrer">ITER Organization · Divertor</a><small>54 盒体、每个 10 t、钨靶板与穹顶、10 / 20 MW/m²、远程更换</small></div></li>
+          <li id="src-8"><span>08</span><div><a href="https://www.iter.org/machine/cryostat" target="_blank" rel="noopener noreferrer">ITER Organization · Cryostat</a><small>16,000 m³、内径 28 m、约 29–30 m、3,850 t、底座 1,250 t、23 + 200 穿透、10⁻⁴ Pa、8,500 m³ 泵容积</small></div></li>
+          <li id="src-9"><span>09</span><div><a href="https://www.iter.org/machine/supporting-systems/external-heating-systems" target="_blank" rel="noopener noreferrer">ITER Organization · External Heating</a><small>NBI 2 × 16.5 MW / 1 MeV；ECRH 170 GHz、40 → 67 MW；ICRH 40–55 MHz、10 → 20 MW；欧姆加热上限</small></div></li>
+          <li id="src-10"><span>10</span><div><a href="https://www.iter.org/machine/supporting-systems/fuelling" target="_blank" rel="noopener noreferrer">ITER Organization · Fuelling</a> 与 <a href="https://www.iter.org/machine/supporting-systems/tritium-breeding" target="_blank" rel="noopener noreferrer">Tritium Breeding</a><small>燃料闭环、&lt; 1 g、3,600 km/h 弹丸、20 kg 氚库存、海水 33 g/m³、TBM 四种概念</small></div></li>
+          <li id="src-11"><span>11</span><div><a href="https://www.iter.org/fusion-energy/what-will-iter-do" target="_blank" rel="noopener noreferrer">ITER Organization · What will ITER do?</a><small>燃烧等离子体、Q≥10、不发电的说明、2012 年法国核运营许可、TBM 目标</small></div></li>
+          <li id="src-12"><span>12</span><div><a href="https://www.iter.org/node/20687/new-baseline-prioritize-robust-start-exploitation" target="_blank" rel="noopener noreferrer">ITER Organization · New baseline to prioritize robust start to exploitation（2024-07-03）</a><small>新基线缘由、更完整装置起步、铍改钨、2036 全磁能、2039 氘氚、额外 €5 bn</small></div></li>
+          <li id="src-13"><span>13</span><div><a href="https://iopscience.iop.org/article/10.1088/1361-6587/add9c9" target="_blank" rel="noopener noreferrer">Loarte et al., The new ITER baseline, research plan and open R&amp;D issues, Plasma Phys. Control. Fusion 67 (2025) 065023</a><small>DOI 10.1088/1361-6587/add9c9 · SRO / DT-1 / DT-2 加热配置、Q≥10 300–500 s、1,000–3,000 s Q≥5、3.5×10²⁵ 与 3×10²⁷ 中子注量、惰性冷却临时第一壁</small></div></li>
+          <li id="src-14"><span>14</span><div><a href="https://physicsworld.com/a/iter-fusion-reactor-hit-by-massive-decade-long-delay-and-e5bn-price-hike/" target="_blank" rel="noopener noreferrer">Physics World · ITER fusion reactor hit by massive decade-long delay and €5bn price hike（2024-07-03）</a><small>2034 年开始运行、2036 年全电流、€5bn 追加成本、铍改钨</small></div></li>
+          <li id="src-15"><span>15</span><div><a href="http://www.iterchina.cn/picnews/info/2026/24456.html" target="_blank" rel="noopener noreferrer">中国国际核聚变能源计划执行中心 · ITER 托卡马克 9 号真空室扇区模块吊装就位（2026-11-27）</a><small>7 / 9 扇区模块就位、首次双侧受限吊装、近 1,400 吨含吊具、剩余 2 个模块计划 2027 年二季度前安装；另见 ITER 组织 2026-11-27 公报</small></div></li>
+          <li id="src-16"><span>16</span><div><a href="https://www.iter.org/project/tokamak-assembly" target="_blank" rel="noopener noreferrer">ITER Organization · Tokamak assembly</a><small>总装顺序、2020 年 5 月 1,250 t 杜瓦底座、30 m 深基坑</small></div></li>
+          <li id="src-17"><span>17</span><div><a href="https://www.iter.org/about/history" target="_blank" rel="noopener noreferrer">ITER Organization · History</a><small>1985 年 11 月日内瓦峰会戈尔巴乔夫向里根提议；2006-11-21 巴黎爱丽舍宫签署协定；2007-10-24 ITER 组织成立；2010 年现场建设开工</small></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer class="iter-footer">
+    <div class="wrap footer-inner">
+      <p><span class="brand-mark" aria-hidden="true"></span>ITER · 3D 科普专题 <span class="sep">/</span> Bob C.</p>
+      <p class="footer-note">个人学习与科普作品 · 非 ITER Organization 官方页面 · 数据核对至 2026-12</p>
+      <a href="#top" class="footer-top">回到顶部 ↑</a>
+    </div>
+  </footer>
+</main>
+
+<noscript>
+  <div class="noscript-bar">3D 解剖台、动态图表与交互控件需要 JavaScript；本页正文、表格、时间线与参数仍可直接阅读。</div>
+</noscript>
+<script type="module" src="iter-app.js"></script>
+</body>
+</html>

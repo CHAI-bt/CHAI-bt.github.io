@@ -1,6 +1,7 @@
 /* ============================================================
    theme.css — 全站共享设计令牌与外壳
-   只含静态样式：无 backdrop-filter、无 filter、无动画。
+   共享样式保持轻量：无 backdrop-filter、无 filter、无持续动画。
+   唯一的动画是页面载入时的幕布淡出（page-enter）。
    用法：
      <html data-theme="light|dark">
      <link rel="stylesheet" href=".../assets/theme.css">
@@ -172,4 +173,25 @@ code, kbd, pre, samp { font-family: var(--font-mono); }
 
 @media (max-width: 480px) {
     .site-nav { gap: 14px; }
+}
+
+/* ---------- 页面进入：夜色幕布淡出 ----------
+   与主页离场光幕衔接：目标页先覆盖夜色，再淡出显形。
+   只动 opacity/visibility，合成器完成，不触发重排。 */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: #05060c;
+    animation: page-enter 0.4s ease-out 0.05s forwards;
+}
+
+@keyframes page-enter {
+    to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before { display: none; }
 }
