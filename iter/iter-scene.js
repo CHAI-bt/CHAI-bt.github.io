@@ -148,32 +148,120 @@ const PF_COILS = [
   { R: 4.4, y: -8.05, tube: 0.42 },
 ];
 
+/* ---------------- 程序化纹理 ---------------- */
+
+function makeBrushedTexture() {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    let streak = 0.5 + (Math.random() - 0.5) * 0.3;
+    for (let x = 0; x < size; x++) {
+      streak = clamp(streak + (Math.random() - 0.5) * 0.055, 0.16, 0.84);
+      const v = clamp(0.6 + streak * 0.26 + (Math.random() - 0.5) * 0.05, 0, 1);
+      const i = (y * size + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.round(v * 255);
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function makePanelTexture() {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = 176 + Math.round((Math.random() - 0.5) * 26);
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const cells = 8;
+  const step = size / cells;
+  for (let k = 0; k <= cells; k++) {
+    const p = Math.round(k * step) + 0.5;
+    ctx.strokeStyle = 'rgba(52,58,70,0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, p); ctx.lineTo(size, p);
+    ctx.moveTo(p, 0); ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, p + 2); ctx.lineTo(size, p + 2);
+    ctx.moveTo(p + 2, 0); ctx.lineTo(p + 2, size);
+    ctx.stroke();
+  }
+  for (let cy = 0; cy < cells; cy++) {
+    for (let cx = 0; cx < cells; cx++) {
+      ctx.strokeStyle = 'rgba(84,92,104,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(cx * step + 4.5, cy * step + 4.5, step - 9, step - 9);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
 /* ---------------- 材质 ---------------- */
 
 function makeMaterials() {
   const std = (o) => new THREE.MeshStandardMaterial(o);
+  const brushed = makeBrushedTexture();
+  const panels = makePanelTexture();
+  const rep = (tex, x, y) => {
+    const t = tex.clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(x, y);
+    t.needsUpdate = true;
+    return t;
+  };
   return {
     plasmaTime: { value: 0.6 },
-    steel: std({ color: 0x8798ad, metalness: 0.86, roughness: 0.34 }),
-    steelDark: std({ color: 0x48586d, metalness: 0.84, roughness: 0.42, side: THREE.DoubleSide }),
-    vessel: std({ color: 0x95a7ba, metalness: 0.9, roughness: 0.3, side: THREE.DoubleSide }),
-    blanket: std({ color: 0xffffff, metalness: 0.78, roughness: 0.44 }),
+    steel: std({ color: 0x8ea0b6, metalness: 0.86, roughness: 0.36, roughnessMap: rep(brushed, 2, 1) }),
+    steelDark: std({ color: 0x3f4e62, metalness: 0.84, roughness: 0.46, side: THREE.DoubleSide }),
+    vessel: std({
+      color: 0x9aadc0, metalness: 0.9, roughness: 0.32, side: THREE.DoubleSide,
+      roughnessMap: rep(panels, 2, 3), bumpMap: rep(panels, 2, 3), bumpScale: 0.06,
+    }),
+    blanket: std({ color: 0xffffff, metalness: 0.78, roughness: 0.44, roughnessMap: rep(brushed, 1, 2) }),
+    blanketPad: std({ color: 0xffffff, metalness: 0.68, roughness: 0.34, roughnessMap: rep(panels, 1, 1) }),
     backing: std({ color: 0x4b443a, metalness: 0.74, roughness: 0.52, side: THREE.DoubleSide }),
-    divertor: std({ color: 0xffffff, metalness: 0.82, roughness: 0.38 }),
-    tf: std({ color: 0x175c8c, metalness: 0.8, roughness: 0.27, emissive: 0x082b45, emissiveIntensity: 0.45 }),
+    divertor: std({ color: 0xffffff, metalness: 0.82, roughness: 0.36 }),
+    divertorBody: std({ color: 0x5b6674, metalness: 0.82, roughness: 0.46, roughnessMap: rep(brushed, 2, 1) }),
+    tf: std({
+      color: 0x1a628f, metalness: 0.8, roughness: 0.28, emissive: 0x082b45, emissiveIntensity: 0.45,
+      roughnessMap: rep(brushed, 3, 2),
+    }),
+    tfInner: std({ color: 0x0f3a5c, metalness: 0.82, roughness: 0.4, roughnessMap: rep(brushed, 3, 2) }),
     pf: std({ color: 0x1b6491, metalness: 0.82, roughness: 0.28, emissive: 0x09324f, emissiveIntensity: 0.5 }),
-    cs: std({ color: 0x1b7da9, metalness: 0.8, roughness: 0.26, emissive: 0x0a3a55, emissiveIntensity: 0.5 }),
+    cs: std({
+      color: 0x1b7da9, metalness: 0.8, roughness: 0.26, emissive: 0x0a3a55, emissiveIntensity: 0.5,
+      roughnessMap: rep(brushed, 2, 3),
+    }),
     cc: std({ color: 0x2497b6, metalness: 0.75, roughness: 0.3, emissive: 0x0a465a, emissiveIntensity: 0.8 }),
+    portPlug: std({ color: 0x6f8298, metalness: 0.85, roughness: 0.4 }),
     coilGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.07, 0.5, 0.98) }),
     cryoShell: std({
-      color: 0x8db3da, metalness: 0.9, roughness: 0.16, transparent: true, opacity: 0.075,
+      color: 0x8db3da, metalness: 0.9, roughness: 0.16, transparent: true, opacity: 0.078,
       depthWrite: false, side: THREE.DoubleSide,
     }),
     cryoPlate: std({
-      color: 0x7d9ec4, metalness: 0.86, roughness: 0.28, transparent: true, opacity: 0.11,
+      color: 0x7d9ec4, metalness: 0.86, roughness: 0.28, transparent: true, opacity: 0.115,
       depthWrite: false, side: THREE.DoubleSide,
     }),
     cryoRib: std({ color: 0x6e87a5, metalness: 0.82, roughness: 0.36 }),
+    cryoGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.06, 0.34, 0.62) }),
   };
 }
 
@@ -195,6 +283,7 @@ const PLASMA_VERT = /* glsl */`
 const PLASMA_FRAG = /* glsl */`
   uniform float uTime;
   uniform float uBrightness;
+  uniform float uAlpha;
   uniform vec3 uCore;
   uniform vec3 uMid;
   uniform vec3 uEdge;
@@ -244,22 +333,24 @@ const PLASMA_FRAG = /* glsl */`
     float n1 = fbm(q);
     float n2 = fbm(q * 2.3 + vec3(0.0, n1 * 1.5, 1.3));
     float heat = smoothstep(0.22, 0.88, n1 * 0.62 + n2 * 0.55);
-    float lanes = smoothstep(0.42, 0.86, fbm(vec3(vUv.x * 26.0 + uTime * 0.17, vUv.y * 11.0 - uTime * 0.05, 2.7)));
+    float lanes = smoothstep(0.42, 0.86, fbm(vec3(vUv.x * 26.0 + vUv.y * 5.0 + uTime * 0.17, vUv.y * 11.0 - uTime * 0.05, 2.7)));
+    float ridge = pow(clamp(1.0 - abs(2.0 * fbm(vec3(vUv.x * 34.0 - uTime * 0.12, vUv.y * 16.0 + uTime * 0.04, 6.1)) - 1.0), 0.0, 1.0), 3.0);
 
     vec3 base = mix(uEdge, uMid, smoothstep(0.05, 0.80, ndv * 0.55 + heat * 0.55));
     base = mix(base, uCore, smoothstep(0.52, 0.95, ndv * 0.55 + heat * 0.52));
 
-    float alpha = clamp(0.22 + ndv * 0.34 + lanes * 0.22, 0.0, 0.84);
-    vec3 col = base * (0.55 + heat * 0.55 + lanes * 0.35) * uBrightness;
+    float alpha = clamp(0.20 + ndv * 0.34 + lanes * 0.20 + ridge * 0.10, 0.0, 0.86) * uAlpha;
+    vec3 col = base * (0.52 + heat * 0.55 + lanes * 0.35 + ridge * 0.32) * uBrightness;
     gl_FragColor = vec4(col, alpha);
   }
 `;
 
-function makePlasmaMaterial(timeU, spec) {
+function makePlasmaMaterial(timeU, spec, alphaScale = 1) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: timeU,
       uBrightness: { value: spec.brightness },
+      uAlpha: { value: alphaScale },
       uCore: { value: new THREE.Vector3(...spec.core) },
       uMid: { value: new THREE.Vector3(...spec.mid) },
       uEdge: { value: new THREE.Vector3(...spec.edge) },
@@ -277,10 +368,10 @@ function buildPlasma(mats, low = false) {
   const group = new THREE.Group();
   group.name = 'plasma';
 
-  const mk = (a, spec, tSeg, pSeg) => {
+  const mk = (a, spec, tSeg, pSeg, alphaScale = 1, order = 3) => {
     const g = sweepD((t) => dPoint(CORE.R0, a, CORE.kappa, CORE.delta, t), tSeg, 0, TAU, pSeg, true);
-    const m = new THREE.Mesh(g, makePlasmaMaterial(mats.plasmaTime, spec));
-    m.renderOrder = 3;
+    const m = new THREE.Mesh(g, makePlasmaMaterial(mats.plasmaTime, spec, alphaScale));
+    m.renderOrder = order;
     return m;
   };
 
@@ -289,22 +380,29 @@ function buildPlasma(mats, low = false) {
     core: [0.95, 0.54, 0.22],
     mid: [0.45, 0.13, 0.022],
     edge: [0.18, 0.018, 0.05],
-  }, low ? 30 : 44, low ? 110 : 160);
+  }, low ? 36 : 56, low ? 120 : 184);
 
   const outer = mk(CORE.a + 0.05, {
     brightness: 0.8,
     core: [0.85, 0.45, 0.16],
     mid: [0.42, 0.085, 0.012],
     edge: [0.11, 0.008, 0.045],
-  }, low ? 36 : 54, low ? 130 : 200);
+  }, low ? 44 : 68, low ? 140 : 220);
 
-  group.add(core, outer);
+  const halo = mk(CORE.a + 0.085, {
+    brightness: 0.42,
+    core: [0.82, 0.36, 0.12],
+    mid: [0.36, 0.06, 0.012],
+    edge: [0.12, 0.01, 0.06],
+  }, low ? 40 : 60, low ? 120 : 200, 0.45, 2);
+
+  group.add(halo, core, outer);
   return group;
 }
 
 /* ---------------- 磁体 ---------------- */
 
-function dShapePoints(profile, offset, n = 72) {
+function dShapePoints(profile, offset, n = 96) {
   const pts = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * TAU;
@@ -327,13 +425,39 @@ function dBandExtrude(profile, offOuter, offInner, depth) {
 
 function buildTFGroup(mats, cut) {
   const group = new THREE.Group();
-  const caseGeo = dBandExtrude(TF_PROFILE, 0, -0.56, 0.56);
-  const stripeGeo = dBandExtrude(TF_PROFILE, -0.12, -0.30, 0.64);
+  const caseGeo = dBandExtrude(TF_PROFILE, 0, -0.56, 0.62);
+  const packGeo = dBandExtrude(TF_PROFILE, -0.16, -0.40, 0.68);
+  const stripeGeo = dBandExtrude(TF_PROFILE, -0.255, -0.305, 0.72);
+
+  // 重力支撑：内腿底部短墩 + 外腿底部长墩，落点跟随 D 形底部曲线
+  const footGeo = mergeSafe([
+    (() => { const g = new THREE.BoxGeometry(1.05, 0.70, 1.02); g.translate(5.5, -8.78, 0); return g; })(),
+    (() => { const g = new THREE.BoxGeometry(0.92, 1.50, 0.98); g.translate(7.45, -8.42, 0); return g; })(),
+    (() => { const g = new THREE.BoxGeometry(1.38, 0.16, 1.20); g.translate(5.5, -9.22, 0); return g; })(),
+    (() => { const g = new THREE.BoxGeometry(1.22, 0.16, 1.15); g.translate(7.45, -9.22, 0); return g; })(),
+    (() => { const g = new THREE.BoxGeometry(1.9, 0.14, 0.86); g.translate(6.45, -9.14, 0); return g; })(),
+  ]);
+
+  // 线圈侧面的夹具 / 键块
+  const clampParts = [];
+  for (const [x, y, w, h] of [[10.85, 2.35, 0.62, 0.30], [10.85, -2.35, 0.62, 0.30], [8.95, 5.95, 0.58, 0.30], [8.95, -5.95, 0.58, 0.30]]) {
+    const g = new THREE.BoxGeometry(w, h, 0.88);
+    g.translate(x, y, 0);
+    clampParts.push(g);
+  }
+  const clampGeo = mergeSafe(clampParts);
+
   for (let k = 0; k < 18; k++) {
     const angle = CUT.center + (k * TAU) / 18;
     if (cut && Math.abs(wrapAngle(angle - CUT.center)) < 30 * DEG) continue;
     const coil = new THREE.Group();
-    coil.add(new THREE.Mesh(caseGeo, mats.tf), new THREE.Mesh(stripeGeo, mats.coilGlow));
+    coil.add(
+      new THREE.Mesh(caseGeo, mats.tf),
+      new THREE.Mesh(packGeo, mats.tfInner),
+      new THREE.Mesh(stripeGeo, mats.coilGlow),
+      new THREE.Mesh(footGeo, mats.steelDark),
+      new THREE.Mesh(clampGeo, mats.steelDark)
+    );
     coil.rotation.y = -angle;
     group.add(coil);
   }
@@ -345,20 +469,32 @@ function buildCSGroup(mats) {
   const modH = 1.82;
   const gap = 0.32;
   const total = 6 * modH + 5 * gap;
-  const modGeo = new THREE.CylinderGeometry(1.9, 1.9, modH, 40);
-  const ringGeo = new THREE.TorusGeometry(1.93, 0.05, 6, 48);
+  const modGeo = new THREE.CylinderGeometry(1.9, 1.9, modH, 56);
+  const ringGeo = new THREE.TorusGeometry(1.93, 0.05, 8, 64);
   ringGeo.rotateX(Math.PI / 2);
+  const bandGeo = new THREE.TorusGeometry(1.916, 0.026, 6, 64);
+  bandGeo.rotateX(Math.PI / 2);
+  const collarGeo = new THREE.CylinderGeometry(1.985, 1.985, 0.13, 56);
   for (let i = 0; i < 6; i++) {
     const y = -total / 2 + modH / 2 + i * (modH + gap);
     const m = new THREE.Mesh(modGeo, mats.cs);
     m.position.y = y;
     group.add(m);
-    for (const dy of [-modH / 2 + 0.06, modH / 2 - 0.06]) {
+    for (const dy of [-0.5, 0, 0.5]) {
+      const band = new THREE.Mesh(bandGeo, mats.steelDark);
+      band.position.y = y + dy;
+      group.add(band);
+    }
+    for (const s of [-1, 1]) {
+      const collar = new THREE.Mesh(collarGeo, mats.steelDark);
+      collar.position.y = y + s * (modH / 2 - 0.065);
+      group.add(collar);
       const r = new THREE.Mesh(ringGeo, mats.coilGlow);
-      r.position.y = y + dy;
+      r.position.y = y + s * (modH / 2 - 0.22);
       group.add(r);
     }
   }
+  // 竖向拉杆：4 根主梁 + 4 根内侧拉条
   const beamGeo = new THREE.BoxGeometry(0.26, 17.0, 0.26);
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + (i * Math.PI) / 2;
@@ -366,16 +502,37 @@ function buildCSGroup(mats) {
     b.position.set(2.34 * Math.cos(a), 0, 2.34 * Math.sin(a));
     group.add(b);
   }
-  const plateGeo = new THREE.CylinderGeometry(2.62, 2.62, 0.46, 40);
-  for (const y of [-8.55, 8.55]) {
-    const p = new THREE.Mesh(plateGeo, mats.steel);
-    p.position.y = y;
-    group.add(p);
+  const tieGeo = new THREE.BoxGeometry(0.10, 17.0, 0.26);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    const b = new THREE.Mesh(tieGeo, mats.steelDark);
+    b.position.set(2.07 * Math.cos(a), 0, 2.07 * Math.sin(a));
+    b.rotation.y = -a;
+    group.add(b);
   }
-  const topRing = new THREE.Mesh(new THREE.TorusGeometry(2.64, 0.07, 6, 56), mats.coilGlow);
-  topRing.rotation.x = Math.PI / 2;
-  topRing.position.y = 8.82;
-  group.add(topRing);
+  // 上下预紧压板、十字梁与轴心压头
+  const plateGeo = new THREE.CylinderGeometry(2.62, 2.62, 0.46, 56);
+  const spiderGeo = new THREE.BoxGeometry(5.5, 0.20, 0.36);
+  const hubGeo = new THREE.CylinderGeometry(0.92, 1.02, 0.42, 40);
+  const rimGeo = new THREE.TorusGeometry(2.64, 0.07, 8, 72);
+  rimGeo.rotateX(Math.PI / 2);
+  for (const s of [-1, 1]) {
+    const p = new THREE.Mesh(plateGeo, mats.steel);
+    p.position.y = s * 8.55;
+    group.add(p);
+    for (let j = 0; j < 2; j++) {
+      const sp = new THREE.Mesh(spiderGeo, mats.steelDark);
+      sp.position.y = s * 8.92;
+      sp.rotation.y = (j * Math.PI) / 2;
+      group.add(sp);
+    }
+    const hub = new THREE.Mesh(hubGeo, mats.steelDark);
+    hub.position.y = s * 9.08;
+    group.add(hub);
+    const rim = new THREE.Mesh(rimGeo, mats.coilGlow);
+    rim.position.y = s * 8.82;
+    group.add(rim);
+  }
   return group;
 }
 
@@ -384,12 +541,32 @@ function buildPFGroup(mats, cut) {
   const span = cut ? TAU - 2 * CUT.half : TAU;
   const start = cut ? CUT.center + CUT.half : 0;
   for (const coil of PF_COILS) {
-    const g = new THREE.TorusGeometry(coil.R, coil.tube, 10, cut ? 104 : 140, span);
+    const g = new THREE.TorusGeometry(coil.R, coil.tube, 16, cut ? 132 : 180, span);
     g.rotateX(Math.PI / 2);
     const m = new THREE.Mesh(g, mats.pf);
     m.position.y = coil.y;
     if (cut) m.rotation.y = -start;
     group.add(m);
+
+    // 沿环向分布的超导接头卡箍
+    const parts = [];
+    const NB = 20;
+    const bandBase = new THREE.TorusGeometry(coil.R, coil.tube * 1.045, 10, 5, 0.055);
+    bandBase.rotateX(Math.PI / 2);
+    for (let k = 0; k < NB; k++) {
+      const local = ((k + 0.5) / NB) * TAU;
+      if (local > span - 0.02) continue;
+      const band = bandBase.clone();
+      band.rotateY(-local);
+      parts.push(band);
+    }
+    bandBase.dispose();
+    if (parts.length) {
+      const bands = new THREE.Mesh(mergeSafe(parts), mats.steelDark);
+      bands.position.y = coil.y;
+      bands.rotation.y = -start;
+      group.add(bands);
+    }
   }
   return group;
 }
@@ -410,12 +587,21 @@ function buildCCGroup(mats, cut) {
     for (let k = 0; k < 6; k++) {
       const start = (k * TAU) / 6 - span / 2;
       if (cut && arcHitsCut(start, span)) continue;
-      const g = new THREE.TorusGeometry(R, 0.10, 6, 22, span);
+      const g = new THREE.TorusGeometry(R, 0.105, 10, 30, span);
       g.rotateX(Math.PI / 2);
       const m = new THREE.Mesh(g, mats.cc);
       m.position.y = y;
       m.rotation.y = -start;
       group.add(m);
+
+      // 弧段中点的支撑卡箍
+      const mid = start + span / 2;
+      const clamp = new THREE.Mesh(new THREE.TorusGeometry(R, 0.14, 8, 10, 0.05), mats.steelDark);
+      clamp.geometry.rotateX(Math.PI / 2);
+      clamp.geometry.rotateY(-(mid - 0.025));
+      clamp.position.y = y;
+      clamp.rotation.y = 0;
+      group.add(clamp);
     }
   }
   return group;
@@ -429,7 +615,7 @@ function buildMagnet(mats, cut) {
 
 /* ---------------- 包层与偏滤器 ---------------- */
 
-function tileGeometry(thetaC, thetaHalf, phiHalf, thickness) {
+function tileGeometry(thetaC, thetaHalf, phiHalf, thickness, radialOffset = 0) {
   const P = BLANKET_PROFILE;
   const pt = (theta, off) => {
     const [R, Z] = dPoint(P.R0, P.a, P.kappa, P.delta, theta);
@@ -442,7 +628,10 @@ function tileGeometry(thetaC, thetaHalf, phiHalf, thickness) {
     const [R, Z] = pt(theta, off);
     return [R * Math.cos(phi), Z, R * Math.sin(phi)];
   }, { flip });
-  return mergeSafe([surf(thickness / 2, false), surf(-thickness / 2, true)]);
+  return mergeSafe([
+    surf(radialOffset + thickness / 2, false),
+    surf(radialOffset - thickness / 2, true),
+  ]);
 }
 
 function frac(x) {
@@ -469,21 +658,29 @@ function buildBlanket(mats) {
 
   for (let r = 0; r < rows; r++) {
     const thetaC = (r + 0.5) * thetaStep;
-    const geom = tileGeometry(thetaC, thetaStep * 0.5 * 0.88, phiStep * 0.5 * 0.88, 0.26);
+    const bodyGeo = tileGeometry(thetaC, thetaStep * 0.5 * 0.90, phiStep * 0.5 * 0.90, 0.30);
+    const padGeo = tileGeometry(thetaC, thetaStep * 0.5 * 0.68, phiStep * 0.5 * 0.58, 0.09, 0.17);
     for (const [target, list] of [[full, anglesFull], [cut, anglesCut]]) {
-      const im = new THREE.InstancedMesh(geom, mats.blanket, list.length);
+      const imBody = new THREE.InstancedMesh(bodyGeo, mats.blanket, list.length);
+      const imPad = new THREE.InstancedMesh(padGeo, mats.blanketPad, list.length);
       list.forEach((phi, i) => {
         dummy.position.set(0, 0, 0);
         dummy.rotation.set(0, -phi, 0);
         dummy.updateMatrix();
-        im.setMatrixAt(i, dummy.matrix);
+        imBody.setMatrixAt(i, dummy.matrix);
+        imPad.setMatrixAt(i, dummy.matrix);
         const rnd = frac(Math.sin(r * 91.7 + i * 13.3 + (target === cut ? 3.1 : 0)) * 43758.5453);
         color.setHex(0x9c8e79).multiplyScalar(0.78 + rnd * 0.34);
-        im.setColorAt(i, color);
+        imBody.setColorAt(i, color);
+        const rnd2 = frac(Math.sin(r * 47.1 + i * 29.7 + (target === cut ? 1.3 : 4.9)) * 19341.7);
+        color.setHex(0xcbbfa6).multiplyScalar(0.8 + rnd2 * 0.28);
+        imPad.setColorAt(i, color);
       });
-      im.instanceMatrix.needsUpdate = true;
-      if (im.instanceColor) im.instanceColor.needsUpdate = true;
-      target.add(im);
+      for (const im of [imBody, imPad]) {
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        target.add(im);
+      }
     }
   }
   // 第一壁背板：垫在 440 块模块后面，让缝隙里是实体而不是镂空
@@ -500,22 +697,36 @@ function buildBlanket(mats) {
   return { full, cut };
 }
 
-function buildCassetteGeometry() {
-  const xf = (geo, x, y, z, rz = 0) => {
-    if (rz) geo.rotateZ(rz);
-    geo.translate(x, y, z);
-    return geo;
-  };
-  return mergeSafe([
-    xf(new THREE.BoxGeometry(2.25, 0.30, 0.82), 6.2, -4.62, 0),
-    xf(new THREE.BoxGeometry(0.24, 1.15, 0.76), 5.5, -4.08, 0, -0.42),
-    xf(new THREE.BoxGeometry(0.24, 1.15, 0.76), 6.9, -4.08, 0, 0.42),
-    xf(new THREE.BoxGeometry(0.46, 0.50, 0.70), 6.2, -4.15, 0),
+function boxPart(sx, sy, sz, x, y, z = 0, rz = 0) {
+  const g = new THREE.BoxGeometry(sx, sy, sz);
+  if (rz) g.rotateZ(rz);
+  g.translate(x, y, z);
+  return g;
+}
+
+function buildDivertorGeometries() {
+  const body = mergeSafe([
+    boxPart(2.3, 0.28, 0.82, 6.2, -4.70),
+    boxPart(2.5, 0.14, 0.74, 6.2, -4.95),
+    boxPart(0.26, 1.02, 0.74, 5.54, -4.16, 0, -0.42),
+    boxPart(0.26, 1.02, 0.74, 6.86, -4.16, 0, 0.42),
+    boxPart(0.5, 0.42, 0.7, 6.2, -4.28),
+    boxPart(0.34, 0.12, 0.78, 5.05, -4.5, 0, -0.5),
+    boxPart(0.34, 0.12, 0.78, 7.35, -4.5, 0, 0.5),
+    boxPart(1.9, 0.12, 0.68, 6.2, -4.5),
   ]);
+  const target = mergeSafe([
+    boxPart(0.16, 1.18, 0.78, 6.78, -3.97, 0, 0.30),
+    boxPart(0.16, 1.04, 0.78, 5.63, -3.98, 0, -0.32),
+    boxPart(0.66, 0.18, 0.76, 6.2, -3.56),
+    boxPart(0.28, 0.10, 0.78, 7.16, -4.28, 0, 0.52),
+    boxPart(0.28, 0.10, 0.78, 5.24, -4.28, 0, -0.52),
+  ]);
+  return { body, target };
 }
 
 function buildDivertor(mats) {
-  const geom = buildCassetteGeometry();
+  const { body: bodyGeo, target: targetGeo } = buildDivertorGeometries();
   const N = 54;
   const full = new THREE.Group();
   const cut = new THREE.Group();
@@ -529,29 +740,36 @@ function buildDivertor(mats) {
     if (Math.abs(wrapAngle(phi - CUT.center)) >= CUT.half + 0.04) anglesCut.push(phi);
   }
   for (const [target, list] of [[full, anglesFull], [cut, anglesCut]]) {
-    const im = new THREE.InstancedMesh(geom, mats.divertor, list.length);
+    const imBody = new THREE.InstancedMesh(bodyGeo, mats.divertorBody, list.length);
+    const imTarget = new THREE.InstancedMesh(targetGeo, mats.divertor, list.length);
     list.forEach((phi, i) => {
       dummy.position.set(0, 0, 0);
       dummy.rotation.set(0, -phi, 0);
       dummy.updateMatrix();
-      im.setMatrixAt(i, dummy.matrix);
+      imBody.setMatrixAt(i, dummy.matrix);
+      imTarget.setMatrixAt(i, dummy.matrix);
       const rnd = frac(Math.sin(i * 17.9 + (target === cut ? 2.7 : 0)) * 24634.6);
-      color.setHex(0xa39a8b).multiplyScalar(0.8 + rnd * 0.32);
-      im.setColorAt(i, color);
+      color.setHex(0xffffff).multiplyScalar(0.82 + rnd * 0.26);
+      imBody.setColorAt(i, color);
+      const rnd2 = frac(Math.sin(i * 31.3 + (target === cut ? 5.1 : 1.9)) * 16827.4);
+      color.setHex(0xd0c4ab).multiplyScalar(0.82 + rnd2 * 0.26);
+      imTarget.setColorAt(i, color);
     });
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    target.add(im);
+    for (const im of [imBody, imTarget]) {
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      target.add(im);
+    }
   }
   return { full, cut };
 }
 
 /* ---------------- 真空室（9 个 40° 扇区 + 简化窗口） ---------------- */
 
-function vesselSectorGeometry(phiStart, phiEnd, phiSegs = 5) {
-  const outer = sweepD(VESSEL_OUT, 72, phiStart, phiEnd, phiSegs, false, false);
-  const inner = sweepD(VESSEL_IN, 72, phiStart, phiEnd, phiSegs, false, true);
-  const cap = (phi, flip) => gridSurface(1, 72, (u, v) => {
+function vesselSectorGeometry(phiStart, phiEnd, phiSegs = 7) {
+  const outer = sweepD(VESSEL_OUT, 96, phiStart, phiEnd, phiSegs, false, false);
+  const inner = sweepD(VESSEL_IN, 96, phiStart, phiEnd, phiSegs, false, true);
+  const cap = (phi, flip) => gridSurface(1, 96, (u, v) => {
     const t = TAU * v;
     const [ri, zi] = VESSEL_IN(t);
     const [ro, zo] = VESSEL_OUT(t);
@@ -560,6 +778,101 @@ function vesselSectorGeometry(phiStart, phiEnd, phiSegs = 5) {
     return [R * Math.cos(phi), Z, R * Math.sin(phi)];
   }, { wrapV: true, flip });
   return mergeSafe([outer, inner, cap(phiStart, false), cap(phiEnd, true)]);
+}
+
+function makePortGeometries(kind) {
+  const spec = {
+    equatorial: { len: 2.5, h: 1.42, w: 1.5, fl: [0.32, 1.88, 1.96], plug: [0.26, 1.06, 1.12] },
+    upper: { len: 2.05, h: 0.98, w: 1.12, fl: [0.28, 1.34, 1.46], plug: [0.22, 0.78, 0.9] },
+    lower: { len: 2.15, h: 1.02, w: 0.94, fl: [0.28, 1.36, 1.28], plug: [0.22, 0.8, 0.74] },
+  }[kind];
+  const x0 = -0.25;
+  const flx = x0 + spec.len + 0.25;
+  const bodyParts = [
+    boxPart(spec.len + 0.25, spec.h, spec.w, x0 + (spec.len + 0.25) / 2, 0),
+    boxPart(spec.fl[0], spec.fl[1], spec.fl[2], flx + spec.fl[0] / 2, 0),
+  ];
+  for (const sy of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      bodyParts.push(boxPart(0.22, 0.16, 0.16, flx - 0.36, sy * (spec.h / 2 + 0.14), sz * (spec.w / 2 + 0.14)));
+    }
+  }
+  const ribParts = [];
+  for (const t of [0.26, 0.54, 0.82]) {
+    const rx = x0 + 0.25 + t * (spec.len - 0.3);
+    ribParts.push(boxPart(0.11, spec.h + 0.16, spec.w + 0.16, rx, 0));
+  }
+  const plugParts = [
+    boxPart(spec.plug[0], spec.plug[1], spec.plug[2], flx + spec.fl[0] + spec.plug[0] / 2 - 0.02, 0),
+  ];
+  return {
+    body: mergeSafe(bodyParts),
+    ribs: mergeSafe(ribParts),
+    plug: mergeSafe(plugParts),
+  };
+}
+
+function buildVessel(mats, cut) {
+  const group = new THREE.Group();
+  const halfArc = Math.PI / 9 - 1 * DEG;
+  const sectorGeo = vesselSectorGeometry(-halfArc, halfArc, 7);
+
+  // 扇区焊缝处的环向加强筋
+  const ribProfile = (t) => {
+    const [R, Z] = VESSEL_OUT(t);
+    const [nr, nz] = dNormal(6.3, 3.4, 1.675, 0.36, t);
+    return [R + nr * 0.09, Z + nz * 0.09];
+  };
+  const ribGeo = sweepD(ribProfile, 72, -0.015, 0.015, 1, false);
+
+  const portGeos = {
+    equatorial: makePortGeometries('equatorial'),
+    upper: makePortGeometries('upper'),
+    lower: makePortGeometries('lower'),
+  };
+  // 每个 40° 扇区：2 个上窗口 + 2 个赤道窗口 + 1 个下窗口（全装置共 45 个）
+  const portSpecs = [
+    { kind: 'upper', theta: 0.86, phiOff: -9 * DEG, gap: 0.12 },
+    { kind: 'upper', theta: 1.18, phiOff: 8 * DEG, gap: 0.12 },
+    { kind: 'equatorial', theta: 0.06, phiOff: -9.5 * DEG, gap: 0.10 },
+    { kind: 'equatorial', theta: -0.02, phiOff: 9.5 * DEG, gap: 0.10 },
+    { kind: 'lower', theta: -1.02, phiOff: 0, gap: 0.12 },
+  ];
+
+  for (let k = 0; k < 9; k++) {
+    const offset = 20 * DEG + (k - 4) * (TAU / 9);
+    const phiCenter = CUT.center + offset;
+    if (cut && (k === 3 || k === 4)) continue;
+
+    const sec = new THREE.Group();
+    sec.rotation.y = -phiCenter;
+    sec.add(new THREE.Mesh(sectorGeo, mats.vessel));
+    for (const s of [-1, 1]) {
+      const rib = new THREE.Mesh(ribGeo, mats.steelDark);
+      rib.rotation.y = -s * halfArc * 0.86;
+      sec.add(rib);
+    }
+    group.add(sec);
+
+    for (const p of portSpecs) {
+      const wrap = new THREE.Group();
+      wrap.rotation.y = -(phiCenter + p.phiOff);
+      const [R, Z] = VESSEL_OUT(p.theta);
+      const [nr, nz] = dNormal(6.3, 3.4, 1.675, 0.36, p.theta);
+      const head = new THREE.Group();
+      head.position.set(R + nr * p.gap, Z + nz * p.gap, 0);
+      head.rotation.z = Math.atan2(nz, nr);
+      const geos = portGeos[p.kind];
+      head.add(
+        new THREE.Mesh(geos.body, mats.vessel),
+        new THREE.Mesh(geos.ribs, mats.steelDark),
+        new THREE.Mesh(geos.plug, mats.portPlug)
+      );
+      wrap.add(head);
+      group.add(wrap);
+    }
+  }
+  return group;
 }
 
 function dShellGeometry(innerFn, outerFn, phiStart, phiEnd, full, thetaSegs = 72, phiSegs = 20) {
@@ -580,48 +893,6 @@ function dShellGeometry(innerFn, outerFn, phiStart, phiEnd, full, thetaSegs = 72
   return mergeSafe(parts);
 }
 
-function buildVessel(mats, cut) {
-  const group = new THREE.Group();
-  const halfArc = Math.PI / 9 - 1 * DEG;
-  const sectorGeo = vesselSectorGeometry(-halfArc, halfArc, 5);
-
-  const portBodyGeo = new THREE.CylinderGeometry(0.58, 0.66, 2.1, 24);
-  portBodyGeo.rotateZ(-Math.PI / 2);
-  const portFlangeGeo = new THREE.CylinderGeometry(0.76, 0.76, 0.2, 24);
-  portFlangeGeo.rotateZ(-Math.PI / 2);
-
-  const ports = [
-    { theta: 0, d: 0.95 },
-    { theta: 0.95, d: 0.8 },
-    { theta: -0.95, d: 0.8 },
-  ];
-
-  for (let k = 0; k < 9; k++) {
-    const offset = 20 * DEG + (k - 4) * (TAU / 9);
-    const phiCenter = CUT.center + offset;
-    if (cut && (k === 3 || k === 4)) continue;
-
-    const sec = new THREE.Group();
-    sec.rotation.y = -phiCenter;
-    sec.add(new THREE.Mesh(sectorGeo, mats.vessel));
-
-    for (const p of ports) {
-      const [R, Z] = VESSEL_OUT(p.theta);
-      const [nr, nz] = dNormal(6.3, 3.4, 1.675, 0.36, p.theta);
-      const rz = Math.atan2(nz, nr);
-      const body = new THREE.Mesh(portBodyGeo, mats.vessel);
-      body.position.set(R + nr * (p.d + 1.05), Z + nz * (p.d + 1.05), 0);
-      body.rotation.z = rz;
-      const flange = new THREE.Mesh(portFlangeGeo, mats.steelDark);
-      flange.position.set(R + nr * (p.d + 2.15), Z + nz * (p.d + 2.15), 0);
-      flange.rotation.z = rz;
-      sec.add(body, flange);
-    }
-    group.add(sec);
-  }
-  return group;
-}
-
 /* ---------------- 杜瓦 ---------------- */
 
 function buildCryostat(mats, cut) {
@@ -631,42 +902,74 @@ function buildCryostat(mats, cut) {
   const full = !cut;
   const arcSpan = a1 - a0;
   const arcStart = a0;
+  const segs = 112;
 
-  const shell = new THREE.Mesh(arcBandGeometry(13.95, 14.25, -13.5, 13.85, a0, a1, full, 92), mats.cryoShell);
+  const shell = new THREE.Mesh(arcBandGeometry(13.95, 14.25, -13.5, 13.85, a0, a1, full, segs), mats.cryoShell);
   shell.renderOrder = 5;
-  const base = new THREE.Mesh(arcBandGeometry(0.04, 14.35, -14.25, -13.5, a0, a1, full, 92), mats.cryoPlate);
+  const base = new THREE.Mesh(arcBandGeometry(0.04, 14.35, -14.25, -13.5, a0, a1, full, segs), mats.cryoPlate);
   base.renderOrder = 4;
+
+  const ring = (r, tube, y, mat, seg, radSeg = 8) => {
+    const g = new THREE.TorusGeometry(r, tube, radSeg, seg, full ? TAU : arcSpan);
+    g.rotateX(Math.PI / 2);
+    const m = new THREE.Mesh(g, mat);
+    m.position.y = y;
+    if (!full) m.rotation.y = -arcStart;
+    return m;
+  };
 
   const lid = new THREE.Group();
   lid.name = 'cryoLid';
-  const lidPlate = new THREE.Mesh(arcBandGeometry(3.2, 14.35, 13.85, 14.32, a0, a1, full, 92), mats.cryoPlate);
+  const lidPlate = new THREE.Mesh(arcBandGeometry(3.2, 14.35, 13.85, 14.32, a0, a1, full, segs), mats.cryoPlate);
   lidPlate.renderOrder = 4;
-  const rimGeo = new THREE.TorusGeometry(14.32, 0.16, 8, 128, full ? TAU : arcSpan);
-  rimGeo.rotateX(Math.PI / 2);
-  const rim = new THREE.Mesh(rimGeo, mats.cryoRib);
-  rim.position.y = 13.98;
-  if (!full) rim.rotation.y = -arcStart;
-  lid.add(lidPlate, rim);
+  lid.add(lidPlate);
+  lid.add(ring(14.32, 0.16, 13.98, mats.cryoRib, 144, 10));
+  lid.add(ring(14.20, 0.07, 14.38, mats.cryoRib, 144, 6));
+  lid.add(ring(8.0, 0.14, 14.36, mats.cryoRib, 128, 8));
+  lid.add(ring(3.42, 0.14, 14.36, mats.cryoRib, 96, 8));
 
-  const ribYs = [-11.2, -7.4, -3.6, 0, 3.6, 7.2, 10.8];
-  for (const y of ribYs) {
-    const rg = new THREE.TorusGeometry(14.34, 0.11, 8, 128, full ? TAU : arcSpan);
-    rg.rotateX(Math.PI / 2);
-    const rib = new THREE.Mesh(rg, mats.cryoRib);
-    rib.position.y = y;
-    if (!full) rib.rotation.y = -arcStart;
-    group.add(rib);
+  // 顶盖 12 根径向梁
+  const lidBeamGeo = new THREE.BoxGeometry(11.15, 0.16, 0.24);
+  lidBeamGeo.translate(8.775, 0, 0);
+  for (let k = 0; k < 12; k++) {
+    const a = (k * TAU) / 12 + 0.13;
+    if (cut && Math.abs(wrapAngle(a - CUT.center)) < CUT.half + 0.12) continue;
+    const beam = new THREE.Mesh(lidBeamGeo, mats.cryoRib);
+    beam.position.y = 14.38;
+    beam.rotation.y = -a;
+    lid.add(beam);
   }
 
-  const strutGeo = new THREE.BoxGeometry(0.16, 27.2, 0.30);
-  for (let k = 0; k < 12; k++) {
-    const a = CUT.center + (k * TAU) / 12;
-    if (cut && Math.abs(wrapAngle(a - CUT.center)) < CUT.half + 0.07) continue;
+  // 筒身环肋
+  const ribYs = [-11.7, -9.3, -6.9, -4.5, -2.1, 2.3, 4.7, 7.1, 9.5, 11.9];
+  for (const y of ribYs) group.add(ring(14.34, 0.10, y, mats.cryoRib, 128, 8));
+
+  // 赤道环梁 + 细发光轮廓线
+  group.add(ring(14.44, 0.22, 0, mats.cryoRib, 144, 12));
+  group.add(ring(14.49, 0.035, 0, mats.cryoGlow, 144, 6));
+  group.add(ring(14.38, 0.14, -13.52, mats.cryoRib, 144, 10));
+
+  // 24 根竖向立柱
+  const strutGeo = new THREE.BoxGeometry(0.15, 27.2, 0.26);
+  for (let k = 0; k < 24; k++) {
+    const a = CUT.center + (k * TAU) / 24;
+    if (cut && Math.abs(wrapAngle(a - CUT.center)) < CUT.half + 0.05) continue;
     const s = new THREE.Mesh(strutGeo, mats.cryoRib);
-    s.position.set(14.32 * Math.cos(a), 0, 14.32 * Math.sin(a));
+    s.position.set(14.33 * Math.cos(a), 0.15, 14.33 * Math.sin(a));
     s.rotation.y = -a;
     group.add(s);
   }
+
+  // 底座支墩与落地环
+  const colGeo = new THREE.CylinderGeometry(0.34, 0.46, 0.62, 14);
+  for (let k = 0; k < 18; k++) {
+    const a = CUT.center + (k * TAU) / 18 + 0.09;
+    if (cut && Math.abs(wrapAngle(a - CUT.center)) < CUT.half + 0.06) continue;
+    const c = new THREE.Mesh(colGeo, mats.cryoRib);
+    c.position.set(12.2 * Math.cos(a), -14.56, 12.2 * Math.sin(a));
+    group.add(c);
+  }
+  group.add(ring(12.2, 0.19, -14.88, mats.cryoRib, 128, 8));
 
   group.add(shell, base, lid);
   group.userData.lid = lid;
@@ -702,10 +1005,11 @@ function buildFieldGroup(mats) {
     }
   };
 
-  addLines(1.25, 3, 7, new THREE.Color(0.28, 1.5, 2.3), 0.95, 0.2);
-  addLines(1.78, 4, 5, new THREE.Color(0.12, 0.7, 1.15), 0.8, 0.5);
+  addLines(0.95, 5, 4, new THREE.Color(0.18, 0.85, 1.3), 0.42, 0.15);
+  addLines(1.25, 3, 7, new THREE.Color(0.28, 1.5, 2.3), 0.85, 0.2);
+  addLines(1.78, 4, 6, new THREE.Color(0.12, 0.7, 1.15), 0.68, 0.5);
 
-  const PARTICLE_COUNT = 240;
+  const PARTICLE_COUNT = 420;
   const pGeo = new THREE.BufferGeometry();
   const pPos = new Float32Array(PARTICLE_COUNT * 3);
   const seeds = [];
@@ -729,7 +1033,7 @@ function buildFieldGroup(mats) {
   group.add(points);
 
   const arrows = new THREE.Group();
-  const coneGeo = new THREE.ConeGeometry(0.16, 0.58, 8);
+  const coneGeo = new THREE.ConeGeometry(0.16, 0.58, 12);
   const coneMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 0.82, 0.24) });
   const yAxis = new THREE.Vector3(0, 1, 0);
   const N_ARROWS = 28;
@@ -772,10 +1076,10 @@ function setupRenderer(canvas, tier) {
   const renderer = new THREE.WebGLRenderer({
     canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === 'lab' ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = tier === 'lab' ? 0.9 : 0.93;
+  renderer.toneMappingExposure = tier === 'lab' ? 0.92 : 0.95;
   renderer.setClearColor(tier === 'lab' ? 0x070b13 : 0x05070d, 1);
   return renderer;
 }
@@ -785,25 +1089,28 @@ function setupEnv(renderer, scene) {
   const envScene = new RoomEnvironment();
   const rt = pmrem.fromScene(envScene, 0.04);
   scene.environment = rt.texture;
-  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.36;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.4;
   pmrem.dispose();
   if (envScene.dispose) envScene.dispose();
   return rt;
 }
 
 function setupLights(scene) {
-  const hemi = new THREE.HemisphereLight(0x9ecbff, 0x1b0f0a, 0.5);
-  const key = new THREE.DirectionalLight(0xd8ecff, 1.4);
+  const hemi = new THREE.HemisphereLight(0x9ecbff, 0x1b0f0a, 0.52);
+  const key = new THREE.DirectionalLight(0xd8ecff, 1.45);
   key.position.set(18, 28, 16);
-  const rim = new THREE.DirectionalLight(0x63c8ff, 0.85);
+  const rim = new THREE.DirectionalLight(0x63c8ff, 0.9);
   rim.position.set(-18, 8, -16);
-  const warm = new THREE.PointLight(0xff7a2f, 70, 24, 2);
+  const fill = new THREE.DirectionalLight(0x5ea8ff, 0.32);
+  fill.position.set(14, -10, 22);
+  const warm = new THREE.PointLight(0xff7a2f, 82, 24, 2);
   warm.position.set(0, 0, 0);
-  scene.add(hemi, key, rim, warm);
+  scene.add(hemi, key, rim, fill, warm);
 }
 
 function setupComposer(renderer, scene, camera, strength, radius, threshold) {
-  const composer = new EffectComposer(renderer);
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), strength, radius, threshold);
   composer.addPass(bloom);
@@ -814,13 +1121,19 @@ function setupComposer(renderer, scene, camera, strength, radius, threshold) {
 function disposeSceneObjects(scene) {
   const geos = new Set();
   const mats = new Set();
+  const texs = new Set();
+  const texKeys = ['map', 'bumpMap', 'roughnessMap', 'normalMap', 'emissiveMap', 'alphaMap'];
   scene.traverse((o) => {
     if (o.geometry) geos.add(o.geometry);
     if (o.material) {
-      if (Array.isArray(o.material)) o.material.forEach((m) => mats.add(m));
-      else mats.add(o.material);
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach((m) => {
+        mats.add(m);
+        for (const k of texKeys) if (m[k]) texs.add(m[k]);
+      });
     }
   });
+  texs.forEach((t) => t.dispose && t.dispose());
   geos.forEach((g) => g.dispose && g.dispose());
   mats.forEach((m) => m.dispose && m.dispose());
 }
@@ -850,14 +1163,14 @@ function createHero({ canvas, reducedMotion = false, onReady, onError }) {
   spin.add(buildCSGroup(mats));
   spin.add(buildPFGroup(mats, false));
 
-  /* 杜瓦线框：横向环 + 竖向母线，只做轮廓暗示 */
+  /* 杜瓦线框：横向环 + 竖向母线 + 赤道亮环 + 外圈虚线刻度 */
   const cage = new THREE.Group();
   {
     const positions = [];
     const pushSeg = (a, b) => positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
     const cageR = 14.26;
-    for (const y of [-13.9, -9.2, -4.6, 0, 4.6, 9.2, 13.5]) {
-      const seg = 96;
+    for (const y of [-14.0, -11.2, -8.4, -5.6, -2.8, 0, 2.8, 5.6, 8.4, 11.2, 13.7]) {
+      const seg = 112;
       for (let i = 0; i < seg; i++) {
         const a0 = (i / seg) * TAU;
         const a1 = ((i + 1) / seg) * TAU;
@@ -867,26 +1180,97 @@ function createHero({ canvas, reducedMotion = false, onReady, onError }) {
         );
       }
     }
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * TAU + 0.26;
+    for (let k = 0; k < 24; k++) {
+      const a = (k / 24) * TAU + 0.13;
       pushSeg(
-        new THREE.Vector3(cageR * Math.cos(a), -13.7, cageR * Math.sin(a)),
-        new THREE.Vector3(cageR * Math.cos(a), 13.7, cageR * Math.sin(a))
+        new THREE.Vector3(cageR * Math.cos(a), -13.8, cageR * Math.sin(a)),
+        new THREE.Vector3(cageR * Math.cos(a), 13.8, cageR * Math.sin(a))
       );
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     const m = new THREE.LineBasicMaterial({
-      color: new THREE.Color(0.14, 0.5, 0.82), transparent: true, opacity: 0.24, depthWrite: false,
+      color: new THREE.Color(0.14, 0.5, 0.82), transparent: true, opacity: 0.22, depthWrite: false,
     });
     cage.add(new THREE.LineSegments(g, m));
+
+    const ringPts = [];
+    for (let i = 0; i < 160; i++) {
+      const a = (i / 160) * TAU;
+      ringPts.push(new THREE.Vector3(14.4 * Math.cos(a), 0, 14.4 * Math.sin(a)));
+    }
+    const eq = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(ringPts),
+      new THREE.LineBasicMaterial({
+        color: new THREE.Color(0.16, 0.72, 1.45), transparent: true, opacity: 0.55,
+        depthWrite: false, blending: THREE.AdditiveBlending,
+      })
+    );
+    eq.renderOrder = 4;
+    cage.add(eq);
+
+    const orbitPts = [];
+    for (let i = 0; i < 180; i++) {
+      const a = (i / 180) * TAU;
+      orbitPts.push(new THREE.Vector3(15.55 * Math.cos(a), 0, 15.55 * Math.sin(a)));
+    }
+    const orbit = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(orbitPts),
+      new THREE.LineDashedMaterial({
+        color: new THREE.Color(0.2, 0.62, 1.0), transparent: true, opacity: 0.48,
+        dashSize: 0.55, gapSize: 0.5, depthWrite: false,
+      })
+    );
+    orbit.computeLineDistances();
+    cage.add(orbit);
   }
   spin.add(cage);
+
+  /* 沿磁力线流动的暖色高能粒子 */
+  const STREAM_N = 170;
+  const streamGeo = new THREE.BufferGeometry();
+  const streamArr = new Float32Array(STREAM_N * 3);
+  streamGeo.setAttribute('position', new THREE.BufferAttribute(streamArr, 3));
+  const streamSeeds = [];
+  for (let i = 0; i < STREAM_N; i++) {
+    streamSeeds.push({
+      a: 1.15 + Math.random() * 0.78,
+      q: Math.random() < 0.55 ? 3 : 4,
+      theta0: Math.random() * TAU,
+      phase: Math.random(),
+      speed: 0.08 + Math.random() * 0.14,
+    });
+  }
+  const streamPoints = new THREE.Points(
+    streamGeo,
+    new THREE.PointsMaterial({
+      color: new THREE.Color(2.2, 1.25, 0.55), size: 0.15, sizeAttenuation: true,
+      transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false,
+    })
+  );
+  streamPoints.frustumCulled = false;
+  streamPoints.renderOrder = 5;
+  spin.add(streamPoints);
+
+  function updateStream(time) {
+    for (let i = 0; i < STREAM_N; i++) {
+      const s = streamSeeds[i];
+      const t = (s.phase + time * s.speed) % 1;
+      const phi = TAU * t;
+      const theta = s.theta0 + TAU * s.q * t;
+      const [R, Z] = dPoint(CORE.R0, s.a, CORE.kappa, CORE.delta, theta);
+      streamArr[i * 3] = R * Math.cos(phi);
+      streamArr[i * 3 + 1] = Z;
+      streamArr[i * 3 + 2] = R * Math.sin(phi);
+    }
+    streamGeo.attributes.position.needsUpdate = true;
+  }
+  updateStream(0.6);
 
   /* 星尘 */
   const dust = new THREE.Group();
   {
-    const N = 260;
+    const N = 360;
     const arr = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       const r = 18 + Math.random() * 24;
@@ -967,6 +1351,7 @@ function createHero({ canvas, reducedMotion = false, onReady, onError }) {
       mats.plasmaTime.value += dt;
       if (!state.dragging && state.autoRotate) state.spinTarget += dt * 0.11;
       dust.rotation.y += dt * 0.012;
+      updateStream(mats.plasmaTime.value);
     }
     state.spinNow += (state.spinTarget - state.spinNow) * Math.min(1, dt * 6);
     spin.rotation.y = state.spinNow;
@@ -1142,7 +1527,7 @@ function createLab({ canvas, reducedMotion = false, onHotspots, onReady, onError
     return { id: h.id, layer: h.layer, obj };
   });
 
-  const { composer } = setupComposer(renderer, scene, camera, 0.36, 0.36, 1.0);
+  const { composer } = setupComposer(renderer, scene, camera, 0.33, 0.38, 1.0);
 
   /* 控制器：不用滚轮缩放、不用右键平移 */
   const controls = new OrbitControls(camera, canvas);
@@ -1316,7 +1701,7 @@ function createLab({ canvas, reducedMotion = false, onHotspots, onReady, onError
     const h = Math.max(1, parent ? parent.clientHeight : canvas.clientHeight || 1);
     const oldAspect = camera.aspect;
     state.size = { w, h };
-    const pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
